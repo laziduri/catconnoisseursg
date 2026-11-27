@@ -256,6 +256,39 @@ body.is-loading .hero-koko .lines .l > span { transform: translateY(105%); }
 .stars { letter-spacing: 3px; color: var(--ink); font-size: 0.8rem; }
 @media (max-width: 900px) { .reviews { grid-template-columns: 1fr; } }
 
+section[id] { scroll-margin-top: 0; }
+.section[id] { padding-top: max(clamp(72px, 10vw, 150px), 120px); }
+
+/* ---------- Review marquee (two rows, opposite directions) ---------- */
+.g-rating { display: flex; align-items: center; gap: 16px; }
+.g-logo { width: 40px; height: 40px; flex: none; }
+.g-rating b { display: block; font-family: var(--display); font-weight: 500; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); }
+.g-rating .stars { display: block; color: #f5b301; font-size: 1rem; line-height: 1.4; }
+.marquee {
+  display: grid; gap: clamp(12px, 1.4vw, 20px); overflow: hidden; overflow: clip; contain: paint;
+  margin: 0 calc(var(--gutter) * -1); padding: 6px 0 10px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee-row { display: flex; width: max-content; }
+.marquee-track { display: flex; gap: clamp(12px, 1.4vw, 20px); padding-right: clamp(12px, 1.4vw, 20px); flex: none; }
+.marquee-row[data-dir="left"] { animation: mq-left var(--mq-dur, 70s) linear infinite; }
+.marquee-row[data-dir="right"] { animation: mq-right var(--mq-dur, 70s) linear infinite; }
+.marquee:hover .marquee-row, .marquee:focus-within .marquee-row { animation-play-state: paused; }
+@keyframes mq-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes mq-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.marquee .review { margin: 0; width: clamp(290px, 30vw, 420px); flex: none; border: 1px solid rgba(0,0,0,0.06); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+.marquee .review:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -24px rgba(40,48,61,0.35); }
+.marquee .review blockquote { font-size: 0.96rem; line-height: 1.6; }
+.marquee .review .stars { color: #f5b301; }
+.review .who { gap: 12px; }
+.review .who b { margin-right: auto; }
+.av { width: 34px; height: 34px; border-radius: 50%; background: var(--sand); color: var(--ink); display: grid; place-items: center; font-family: var(--display); font-size: 0.85rem; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-row { animation: none !important; }
+}
+
 /* ---------- Contact / footer ---------- */
 .visit { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: clamp(24px, 4vw, 70px); }
 .visit h3 { margin-bottom: 14px; }

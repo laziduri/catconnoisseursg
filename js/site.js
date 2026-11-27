@@ -28,6 +28,11 @@
     body.classList.remove("is-loading");
     body.classList.add("is-ready");
     doc.dispatchEvent(new Event("cc:ready"));
+    // links like index.html#match land behind the intro; jump to the section once the page is unlocked
+    if (location.hash.length > 1) {
+      var target = doc.getElementById(location.hash.slice(1));
+      if (target) requestAnimationFrame(function () { target.scrollIntoView({ behavior: "instant" }); });
+    }
   }
 
   function runPreloader(id) {
@@ -246,6 +251,17 @@
     });
   }
 
+  function initMarquee() { // clone each track once so the -50% loop is seamless; speed scales with width
+    $$(".marquee-row").forEach(function (row) {
+      var track = $(".marquee-track", row), copy = track.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      $$("a, button", copy).forEach(function (el) { el.tabIndex = -1; });
+      row.appendChild(copy);
+      row.style.setProperty("--mq-dur", Math.max(40, track.scrollWidth / 38) + "s");
+    });
+  }
+
+  initMarquee();
   if (params.has("demo")) buildSwitcher(); // internal only: add ?demo to the URL to compare preloaders
   initTourToggles();
   initNav(); initChips(); initKoko(); initTour(); initVideos();
