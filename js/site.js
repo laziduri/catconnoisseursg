@@ -85,7 +85,7 @@
     el.className = "demo-switch";
     var html = "<span>Preloader</span>";
     [[1, "Paw"], [2, "Portal"], [3, "Koko"], [0, "Off"]].forEach(function (o) {
-      html += '<a href="?pre=' + o[0] + '"' + (o[0] === preId ? ' class="on"' : "") + ">" + o[1] + "</a>";
+      html += '<a href="?demo&pre=' + o[0] + '"' + (o[0] === preId ? ' class="on"' : "") + ">" + o[1] + "</a>";
     });
     el.innerHTML = html;
     body.appendChild(el);
@@ -246,7 +246,8 @@
     });
   }
 
-  buildSwitcher(); initTourToggles();
+  if (params.has("demo")) buildSwitcher(); // internal only: add ?demo to the URL to compare preloaders
+  initTourToggles();
   initNav(); initChips(); initKoko(); initTour(); initVideos();
   doc.addEventListener("cc:ready", initReveals, { once: true });
   runPreloader(preId);
