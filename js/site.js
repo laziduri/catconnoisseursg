@@ -18,11 +18,20 @@
   var PRE = {
     1: { cls: "pre--paw", src: "assets/video/pre-paw.mp4", exitAt: 4.75, light: true },
     2: { cls: "pre--portal", src: "assets/video/pre-portal.mp4", exitAt: 4.2, origin: [0.484, 0.617] },
-    3: { cls: "pre--koko", src: "assets/video/pre-koko.mp4", exitAt: 5.9, word: true }
+    3: { cls: "pre--koko", src: "assets/video/pre-koko.mp4", exitAt: 5.9, word: true },
+    4: { logo: true }
   };
   var params = new URLSearchParams(location.search);
   var preId = params.has("pre") ? parseInt(params.get("pre"), 10) : parseInt(body.dataset.pre || "1", 10);
-  if (reduce) preId = 0;
+  // The intro plays when a page is opened fresh or refreshed, never when the visitor
+  // arrives from another page of this site or uses back / forward.
+  var cameFromSite = false;
+  try { cameFromSite = sessionStorage.getItem("cc-nav") === "1"; sessionStorage.removeItem("cc-nav"); } catch (e) {}
+  var navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  var navType = navEntry ? navEntry.type : "navigate";
+  var freshLoad = navType === "reload" || (navType === "navigate" && !cameFromSite);
+  if (reduce || (!freshLoad && !params.has("pre"))) preId = 0;
+  if (cameFromSite && !reduce) body.classList.add("is-entering");
 
   function ready() {
     body.classList.remove("is-loading");
@@ -38,12 +47,20 @@
   function runPreloader(id) {
     var cfg = PRE[id];
     if (!cfg) { ready(); return; }
+    if (cfg.logo) { // the house preloader: small logo only, about a second
+      var lg = doc.createElement("div");
+      lg.className = "pre pre--logo";
+      lg.innerHTML = '<img src="assets/img/logo.svg" alt="" width="56" height="56">';
+      body.appendChild(lg);
+      setTimeout(function () { ready(); lg.classList.add("out"); }, 900);
+      setTimeout(function () { lg.remove(); }, 1500);
+      return;
+    }
     var el = doc.createElement("div");
     el.className = "pre " + cfg.cls + (cfg.light ? " light-ui" : "");
     el.innerHTML =
       '<video muted playsinline preload="auto" src="' + cfg.src + '"></video>' +
-      (cfg.word ? '<div class="pre-word"><span class="eyebrow">Cat Connoisseur · Joo Chiat, Singapore</span></div>' : "") +
-      '<div class="pre-ui"><span></span><button class="pre-skip" type="button">Skip intro</button></div>';
+      '<div class="pre-ui"><button class="pre-skip" type="button">Skip intro</button></div>';
     body.appendChild(el);
     var video = $("video", el), done = false, raf;
 
@@ -151,29 +168,192 @@
   /* ------------------------------------------------------------------
      Koko follows the cursor
   ------------------------------------------------------------------ */
-  function initKoko() {
-    var canvas = $("#koko"); if (!canvas || !window.CC_SEQ) return;
-    var spec = window.CC_SEQ.koko, seq = new Sequence(canvas, spec, "contain");
-    var mid = (spec.n - 1) * spec.center, cur = mid, target = mid, lastMove = 0, hasPointer = false;
-    seq.want = mid; seq.load(Math.round(mid));
+  function initKoko() { // every canvas[data-seq] is a kitten that turns its head toward the cursor
+    if (!window.CC_SEQ) return;
+    var cats = $$("canvas[data-seq]").map(function (canvas, i) {
+      var spec = window.CC_SEQ[canvas.dataset.seq]; if (!spec) return null;
+      var seq = new Sequence(canvas, spec, canvas.dataset.fit || "cover"), mid = (spec.n - 1) * (spec.center == null ? 0.5 : spec.center);
+      seq.want = mid; seq.load(Math.round(mid));
+      return { canvas: canvas, spec: spec, seq: seq, mid: mid, cur: mid, target: mid, phase: i * 0.9 };
+    }).filter(Boolean);
+    if (!cats.length) return;
+    var lastMove = 0, hasPointer = false;
     function aim(clientX) {
-      var x = clamp(clientX / window.innerWidth, 0, 1);
-      // ease the edges a little so she commits to a full look near the sides
-      var e = x < 0.5 ? 0.5 * Math.pow(x * 2, 0.85) : 1 - 0.5 * Math.pow((1 - x) * 2, 0.85);
-      target = e * (spec.n - 1); lastMove = performance.now(); hasPointer = true;
+      cats.forEach(function (c) {
+        // each kitten looks from where it sits toward the cursor
+        var r = c.canvas.getBoundingClientRect(), cx = r.left + r.width / 2;
+        var x = clamp(0.5 + (clientX - cx) / (window.innerWidth * 0.8), 0, 1);
+        c.target = x * (c.spec.n - 1);
+      });
+      lastMove = performance.now(); hasPointer = true;
     }
     window.addEventListener("pointermove", function (e) { aim(e.clientX); }, { passive: true });
     window.addEventListener("touchmove", function (e) { if (e.touches[0]) aim(e.touches[0].clientX); }, { passive: true });
-    doc.addEventListener("mouseleave", function () { target = mid; });
+    doc.addEventListener("mouseleave", function () { cats.forEach(function (c) { c.target = c.mid; }); });
     (function loop(now) {
-      // no pointer (touch devices) or idle for a while: she looks around on her own
-      if (!hasPointer || now - lastMove > 6000) {
-        target = mid + Math.sin(now / 1700) * (spec.n - 1) * 0.42;
-      }
-      cur += (target - cur) * 0.085;
-      seq.want = cur; seq.draw(cur);
+      var idle = !hasPointer || now - lastMove > 6000; // touch devices, or nobody moving: they look around on their own
+      cats.forEach(function (c) {
+        if (idle) c.target = c.mid + Math.sin(now / 1700 + c.phase) * (c.spec.n - 1) * 0.42;
+        c.cur += (c.target - c.cur) * 0.085;
+        c.seq.want = c.cur; c.seq.draw(c.cur);
+      });
       requestAnimationFrame(loop);
     })(performance.now());
+  }
+
+  /* ------------------------------------------------------------------
+     KoKo walks along the bottom of the home hero after the mouse:
+     walks when the cursor is near, runs when it is far, stands when she
+     arrives, and pounces when you click.
+  ------------------------------------------------------------------ */
+  function initRunner() {
+    var canvas = $("#runner"), spec = window.CC_SEQ && window.CC_SEQ.runner; if (!canvas || !spec) return;
+    var way = canvas.parentNode, ctx = canvas.getContext("2d");
+    canvas.width = spec.w; canvas.height = spec.h;
+    var clips = {};
+    ["walk", "run", "pounce"].forEach(function (name) {
+      var c = spec[name], frames = [];
+      for (var i = 0; i < c.n; i++) { var im = new Image(); im.decoding = "async"; im.src = c.path + pad3(i) + "." + (spec.ext || "jpg"); frames.push(im); }
+      clips[name] = { frames: frames, fps: c.fps, speed: c.speed };
+    });
+    var x = null, target = null, dir = 1, state = "idle", f = 0, last = performance.now(), lastMove = 0, hasPointer = false, wanderAt = 0;
+    function width() { return canvas.getBoundingClientRect().width || 1; }
+    function bounds() { var w = width(), W = way.clientWidth; return [w * 0.5, Math.max(w * 0.5, W - w * 0.5)]; }
+    function aim(clientX) {
+      var r = way.getBoundingClientRect(), b = bounds();
+      target = clamp(clientX - r.left, b[0], b[1]); lastMove = performance.now(); hasPointer = true;
+    }
+    function draw(im) { if (im && im.complete && im.naturalWidth) { ctx.clearRect(0, 0, spec.w, spec.h); ctx.drawImage(im, 0, 0, spec.w, spec.h); } }
+    window.addEventListener("pointermove", function (e) { if (e.pointerType !== "touch") aim(e.clientX); }, { passive: true });
+    var hero = way.closest("section");
+    hero.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("a, button")) return;
+      aim(e.clientX);
+      if (!reduce && state !== "pounce" && Math.abs(target - x) < width() * 1.2) { dir = target >= x ? 1 : -1; state = "pounce"; f = 0; }
+    });
+    (function loop(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var b = bounds(), w = width(), scale = w / spec.w;
+      if (x === null) { x = b[0] + (b[1] - b[0]) * 0.5; target = x; }
+      // nobody steering (phones, or the mouse has been still): she wanders by herself
+      if (!reduce && (!hasPointer || now - lastMove > 7000) && now > wanderAt && state === "idle") {
+        target = b[0] + Math.random() * (b[1] - b[0]); wanderAt = now + 3500 + Math.random() * 4000;
+      }
+      x = clamp(x, b[0], b[1]);
+      if (state === "pounce") {
+        var p = clips.pounce; f += p.fps * dt;
+        if (f >= p.frames.length - 1) { state = "idle"; f = 0; }
+        else draw(p.frames[Math.floor(f)]);
+      }
+      if (state !== "pounce") {
+        var dist = target - x, far = Math.abs(dist);
+        if (reduce || far < 6) { state = "idle"; draw(clips.pounce.frames[0]); }
+        else {
+          var want = far > w * 1.6 ? "run" : (state === "run" && far > w * 0.9 ? "run" : "walk");
+          if (want !== state) { state = want; f = 0; }
+          var c = clips[state]; dir = dist > 0 ? 1 : -1;
+          var step = Math.min(far, c.speed * scale * dt);
+          x += dir * step;
+          f = (f + c.fps * dt) % c.frames.length;
+          draw(c.frames[Math.floor(f)]);
+        }
+      }
+      canvas.style.transform = "translateX(" + (x - w / 2) + "px) scaleX(" + dir + ")";
+      requestAnimationFrame(loop);
+    })(last);
+  }
+
+  /* ------------------------------------------------------------------
+     KoKo plays with the mouse in the home hero. Sitting is her home pose:
+     every clip starts and ends there, so they chain without a jump.
+     Left alone she sits, rests or grooms; when the mouse comes near she
+     swats at it, stands up to bat at it, or pounces on a click.
+  ------------------------------------------------------------------ */
+  /* The cursor becomes a feather wand toy while it is over the home hero */
+  function initWand() {
+    var hero = $(".hero-white"); if (!hero || reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var w = doc.createElement("div"); w.className = "wand"; w.setAttribute("aria-hidden", "true");
+    // our own arrow cursor with a real feather toy tied to its tail, moved as one piece
+    w.innerHTML = '<img class="wand-f" src="assets/img/feather.webp" alt="" width="46" height="89">' +
+      '<svg viewBox="0 0 22 32" width="19" height="27"><path d="M2 2 L2 25 L8 19.5 L12.2 29.5 L16 27.9 L11.8 18 L20 18 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    body.appendChild(w);
+    var x = 0, y = 0, tx = 0, ty = 0, rot = 0, on = false, lastX = 0;
+    hero.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { on = true; w.classList.add("on"); x = tx = e.clientX; y = ty = e.clientY; } });
+    hero.addEventListener("pointerleave", function () { on = false; w.classList.remove("on"); });
+    hero.addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    (function loop() {
+      if (on) {
+        x += (tx - x) * 0.5; y += (ty - y) * 0.5;
+        var sway = clamp((x - lastX) * 1.6, -28, 28); lastX = x; rot += (sway - rot) * 0.12;
+        w.style.transform = "translate(" + (tx - 1.5) + "px," + (ty - 1.5) + "px)"; // the arrow tip sits exactly on the pointer
+        w.querySelector(".wand-f").style.transform = "rotate(" + (-rot) + "deg)";
+      }
+      requestAnimationFrame(loop);
+    })();
+  }
+  function initPlay() {
+    var stage = $("#play"); if (!stage) return;
+    var names = ["idle", "rest", "groom", "chase-left", "chase-right", "reach"], vids = {}, cur = null, curName = "";
+    if (reduce || !stage.dataset.clips) return; // the still sitting photo stays
+    names.forEach(function (n) {
+      var v = doc.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = n === "idle" ? "auto" : "metadata"; v.src = "assets/video/play-" + n + ".mp4?v=" + stage.dataset.clips;
+      v.setAttribute("aria-hidden", "true");
+      v.addEventListener("ended", function () { if (v === cur) next(); });
+      stage.appendChild(v); vids[n] = v;
+    });
+    var pending = null, lastMove = 0, lastAction = 0, travelled = 0, px = null, py = null, hasPointer = false, turns = 0, warmed = false;
+    function show(name) {
+      var v = vids[name], prev = cur;
+      v.playbackRate = 1;
+      try { v.currentTime = 0; } catch (e) {}
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      v.classList.add("on"); cur = v; curName = name;
+      if (prev && prev !== v) { prev.classList.remove("on"); setTimeout(function () { if (prev !== cur) prev.pause(); }, 320); }
+      if (name !== "idle" && name !== "rest" && name !== "groom") lastAction = performance.now();
+      if (!warmed) { warmed = true; names.forEach(function (n) { vids[n].preload = "auto"; }); }
+    }
+    function pick() { // where is the feather, compared with where she sits?
+      if (px === null) return null;
+      var r = stage.getBoundingClientRect(), nx = (px - (r.left + r.width / 2)) / r.width, ny = (py - r.top) / r.height;
+      if (ny < 0.45 && Math.abs(nx) < 0.12) return "reach";
+      return nx < 0 ? "chase-left" : "chase-right";
+    }
+    function next() {
+      var now = performance.now();
+      if (pending) { var a = pending; pending = null; show(a); return; }
+      turns++;
+      if (!hasPointer) { // phones: her own little routine
+        var routine = ["idle", "groom", "idle", "chase-right", "idle", "rest", "idle", "reach", "idle", "chase-left"];
+        show(routine[turns % routine.length]); return;
+      }
+      // left to herself she sits, and now and then rests or grooms
+      if (now - lastMove > 6000) { show(turns % 4 === 1 ? "rest" : turns % 4 === 3 ? "groom" : "idle"); return; }
+      // the feather is about: sometimes she goes for it at the end of a sit, sometimes she just watches
+      if (now - lastAction > 5000 && Math.random() < 0.5) { show(pick() || "idle"); return; }
+      show("idle");
+    }
+    function act(a, sure) {
+      if (!a) return;
+      if (curName === "idle") { if (sure || Math.random() < 0.45) show(a); else lastAction = performance.now() - 2600; } // not every time
+      else if (curName === "rest" || curName === "groom") { if (sure) { pending = a; cur.playbackRate = 2.2; } }
+      else if (sure) pending = a;
+    }
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      if (px !== null) travelled += Math.abs(e.clientX - px) + Math.abs(e.clientY - py);
+      px = e.clientX; py = e.clientY; lastMove = performance.now(); hasPointer = true;
+      var r = stage.getBoundingClientRect();
+      if (py < r.top - 80 || py > r.bottom + 40) return;
+      if (travelled > 260 && lastMove - lastAction > 3500 && !pending) { travelled = 0; act(pick(), false); }
+    }, { passive: true });
+    stage.closest("section").addEventListener("pointerdown", function (e) { // a click always sends her after the feather
+      if (e.target.closest("a, button")) return;
+      px = e.clientX; py = e.clientY; lastMove = performance.now(); hasPointer = true;
+      act(pick(), true);
+    });
+    doc.addEventListener("cc:ready", function () { show("idle"); }, { once: true });
+    if (body.classList.contains("is-ready")) show("idle");
   }
 
   /* ------------------------------------------------------------------
@@ -207,29 +387,317 @@
   /* ------------------------------------------------------------------
      Page furniture
   ------------------------------------------------------------------ */
-  function initReveals() {
-    var items = $$(".reveal, .lines");
-    if (!("IntersectionObserver" in window) || reduce) { items.forEach(function (el) { el.classList.add("in"); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
-    items.forEach(function (el) { io.observe(el); });
-  }
-  function initNav() {
-    var btn = $(".menu-btn");
-    if (btn) btn.addEventListener("click", function () {
-      var open = body.classList.toggle("menu-open"); btn.setAttribute("aria-expanded", open);
-    });
-    $$(".mobile-menu a").forEach(function (a) { a.addEventListener("click", function () { body.classList.remove("menu-open"); }); });
-  }
-  function initChips() {
-    var chips = $$(".chip[data-filter]"); if (!chips.length) return;
-    chips.forEach(function (c) {
-      c.addEventListener("click", function () {
-        chips.forEach(function (x) { x.classList.toggle("on", x === c); });
-        var f = c.dataset.filter;
-        $$(".kitten[data-breed]").forEach(function (k) { k.classList.toggle("hide", f !== "all" && k.dataset.breed !== f); });
+  /* Animation queue. Every [data-q] block plays in reading order:
+     heading words one by one, then the sub line words, then each [data-item]
+     fading in while moving down into place. */
+  function splitWords(el) {
+    var walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n, words = [];
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      if (!t.nodeValue.trim()) return;
+      var frag = doc.createDocumentFragment();
+      t.nodeValue.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(doc.createTextNode(" ")); return; }
+        var s = doc.createElement("span"); s.className = "w"; s.textContent = part;
+        frag.appendChild(s); words.push(s);
       });
+      t.parentNode.replaceChild(frag, t);
+    });
+    return words;
+  }
+  function prepQueues() {
+    if (reduce || !("IntersectionObserver" in window)) { body.classList.add("no-anim"); return; }
+    $$("[data-q]").forEach(function (q) {
+      var t = 0;
+      $$("[data-words], [data-item]", q).forEach(function (el) {
+        if (el.closest("[data-q]") !== q) return;
+        if (el.hasAttribute("data-words")) {
+          // every word, in headings and sub lines alike, fades in about 80ms after the one before
+          var words = splitWords(el), step = 0.07;
+          words.forEach(function (w) { w.style.setProperty("--d", t.toFixed(3) + "s"); t += step; });
+          t += 0.08;
+        } else {
+          el.style.setProperty("--d", t.toFixed(3) + "s"); t += 0.15;
+        }
+      });
+      q._total = t;
+    });
+  }
+  function playQueues() {
+    if (body.classList.contains("no-anim")) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var q = e.target; io.unobserve(q); q.classList.add("q-in");
+        // once the queue has played, drop the delays so hover effects answer at once
+        setTimeout(function () { $$("[data-item]", q).forEach(function (el) { el.style.removeProperty("--d"); }); }, (q._total + 1) * 1000);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    $$("[data-q]").forEach(function (q) { io.observe(q); });
+  }
+
+  /* Buttons: the label is stacked twice and rolls up one line on hover */
+  function initButtons() {
+    $$(".btn, .chip").forEach(function (b) {
+      if ($(".roll", b)) return;
+      var label = b.textContent.trim(), roll = doc.createElement("span");
+      roll.className = "roll";
+      var a = doc.createElement("span"), c = doc.createElement("span");
+      a.textContent = label; c.textContent = label; c.setAttribute("aria-hidden", "true");
+      roll.appendChild(a); roll.appendChild(c);
+      b.textContent = ""; b.appendChild(roll);
+    });
+  }
+
+  /* Page transitions: the old page fades out, the new one settles in from the top */
+  function initTransitions() {
+    doc.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.target === "_blank" || a.hasAttribute("download")) return;
+      var url; try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return; // same page (anchor link)
+      try { sessionStorage.setItem("cc-nav", "1"); } catch (err) {}
+      if (reduce) return;
+      e.preventDefault();
+      body.classList.add("is-leaving");
+      setTimeout(function () { location.href = url.href; }, 200);
+    });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) body.classList.remove("is-leaving"); });
+  }
+  /* Menu: a card slides in from the right, the page steps back behind it,
+     and a kitten leans out from behind the card's left edge. Each menu item
+     has its own kitten; Kittens opens a small breed dropdown. */
+  var PEEK = { blh: "assets/img/peek-blh.webp", bsh: "assets/img/peek-bsh.webp", rag: "assets/img/peek-rag.webp" };
+  var ITEM_CAT = { "index.html": "blh", "cats.html": "bsh", "hotel.html": "rag", "index.html#match": "blh", "index.html#why": "bsh", "contact.html": "rag" };
+  var BREEDS = [["cats.html", "All kittens", "blh"], ["cats.html?breed=bsh", "British Shorthair", "bsh"], ["cats.html?breed=blh", "British Longhair", "blh"], ["cats.html?breed=rag", "Ragdoll", "rag"]];
+  var ITEM_NOTE = {
+    "index.html": "KoKo, our cat families, Google reviews and the kittens available now.",
+    "cats.html": "Available kittens by breed, with what is covered for each one.",
+    "hotel.html": "Cat-only boarding: suites, cabins and nightly rates.",
+    "index.html#match": "Our personality quiz that suggests three kittens for your home.",
+    "index.html#why": "Who we are and why families choose Cat Connoisseur.",
+    "contact.html": "Our Joo Chiat address, WhatsApp, phone and map.",
+    "cats.html?breed=bsh": "Round faces and calm temperaments.",
+    "cats.html?breed=blh": "Fluffy coats, gentle and affectionate.",
+    "cats.html?breed=rag": "Blue eyes, soft and relaxed in your arms."
+  };
+  function rollLabel(t) { return '<span class="roll"><span>' + t + '</span><span aria-hidden="true">' + t + "</span></span>"; }
+  function initNav() {
+    var btn = $(".menu-btn"), src = $(".mobile-menu"); if (!btn || !src) return;
+    var links = $$("a", src);
+    var card = doc.createElement("nav");
+    card.className = "drawer"; card.id = "drawer"; card.setAttribute("aria-label", "Menu"); card.inert = true;
+    card.innerHTML =
+      '<div class="drawer-top"><button class="drawer-x" type="button">Close</button>' +
+      '<a class="btn solid" href="book.html">Book a viewing</a></div>' +
+      '<ul class="drawer-links">' + links.map(function (a, i) {
+        var href = a.getAttribute("href"), cur = a.getAttribute("aria-current") ? ' aria-current="page"' : "", k = ITEM_CAT[href] || "blh";
+        if (href === "cats.html") { // Kittens: opens a smaller breed list instead of leaving the page
+          return '<li style="--i:' + i + '"><button class="drawer-drop" type="button" aria-expanded="false" aria-controls="drawer-breeds" data-cat="' + k + '"' + cur + ">" + rollLabel(a.textContent) + '<i aria-hidden="true"></i></button>' +
+            '<div class="drawer-sub" id="drawer-breeds"><ul>' + BREEDS.map(function (b) {
+              return '<li><a href="' + b[0] + '" data-cat="' + b[2] + '">' + rollLabel(b[1]) + "</a></li>";
+            }).join("") + "</ul></div></li>";
+        }
+        return '<li style="--i:' + i + '"><a href="' + href + '"' + cur + ' data-cat="' + k + '">' + rollLabel(a.textContent) + "</a></li>";
+      }).join("") + "</ul>" +
+      '<p class="drawer-note" aria-live="polite"></p>' +
+      '<div class="drawer-foot"><a href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener">Instagram</a>' +
+      '<a href="https://www.facebook.com/people/Cat-Connoisseur/61555374961053/" target="_blank" rel="noopener">Facebook</a>' +
+      '<a href="https://www.youtube.com/channel/UCyeJJmItsgWaRyg7cTQgFHQ" target="_blank" rel="noopener">YouTube</a>' +
+      '<a href="https://wa.me/6585119589" target="_blank" rel="noopener">WhatsApp</a></div>';
+    var cats = {};
+    Object.keys(PEEK).forEach(function (k) {
+      var im = doc.createElement("img");
+      im.className = "drawer-cat"; im.src = PEEK[k]; im.alt = ""; im.setAttribute("aria-hidden", "true"); im.decoding = "async";
+      cats[k] = im; body.appendChild(im);
+    });
+    var veil = doc.createElement("div"); veil.className = "drawer-veil";
+    body.appendChild(veil); body.appendChild(card);
+    src.remove();
+    btn.setAttribute("aria-controls", "drawer");
+
+    // one kitten out at a time: the old one slips back behind the card, then the new one leans out
+    var shown = null;
+    function showCat(k) {
+      if (!cats[k] || k === shown) return;
+      if (shown) cats[shown].classList.remove("out");
+      shown = k; cats[k].classList.add("out");
+    }
+    var note = $(".drawer-note", card), noteTimer;
+    function setNote(key) {
+      var t = ITEM_NOTE[key] || ""; if (note.dataset.key === key) return;
+      note.dataset.key = key; note.classList.remove("in");
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(function () { note.textContent = t; if (t) note.classList.add("in"); }, 160);
+    }
+    $$("[data-cat]", card).forEach(function (el) {
+      var key = el.getAttribute("href") || "cats.html";
+      function hot() { if (!isOpen) return; showCat(el.dataset.cat); setNote(key); }
+      el.addEventListener("pointerenter", hot);
+      el.addEventListener("focus", hot);
+    });
+
+    var drop = $(".drawer-drop", card);
+    if (drop) drop.addEventListener("click", function () {
+      var on = drop.getAttribute("aria-expanded") !== "true";
+      drop.setAttribute("aria-expanded", on); drop.parentNode.classList.toggle("open", on);
+      showCat(drop.dataset.cat);
+    });
+
+    // the page parts that step back together, all scaled around the same point on screen
+    var parts = function () { return $$(".ticker, .site-header, main, .cta, .site-footer, .wa"); };
+    var isOpen = false;
+    function open(viaKeyboard) {
+      if (isOpen) return; isOpen = true;
+      var W = window.innerWidth, H = window.innerHeight, ox = W * 0.3, oy = H * 0.5;
+      parts().forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        el.style.transformOrigin = (ox - r.left) + "px " + (oy - r.top) + "px";
+      });
+      var s = W < 720 ? 0.92 : 0.9, dx = W * (W < 720 ? -0.04 : -0.03);
+      veil.style.setProperty("--l", (ox - ox * s + dx) + "px"); veil.style.setProperty("--t", (oy - oy * s) + "px");
+      veil.style.setProperty("--w", (W * s) + "px"); veil.style.setProperty("--h", (H * s) + "px");
+      body.style.setProperty("--sb", (W - doc.documentElement.clientWidth) + "px");
+      body.classList.add("menu-open", "drawer-first"); card.inert = false;
+      setTimeout(function () { body.classList.remove("drawer-first"); }, 2600);
+      var here = $("[aria-current=page][data-cat]", card);
+      showCat(here ? here.dataset.cat : "blh");
+      btn.setAttribute("aria-expanded", "true");
+      if (viaKeyboard) setTimeout(function () { $(".drawer-links a, .drawer-links button", card).focus({ preventScroll: true }); }, 450);
+    }
+    function close(refocus) {
+      if (!isOpen) return; isOpen = false;
+      body.classList.remove("menu-open"); card.inert = true; btn.setAttribute("aria-expanded", "false");
+      if (shown) cats[shown].classList.remove("out"); shown = null;
+      if (refocus) btn.focus({ preventScroll: true });
+    }
+    btn.addEventListener("click", function (e) { isOpen ? close() : open(e.detail === 0); });
+    $(".drawer-x", card).addEventListener("click", function () { close(true); });
+    veil.addEventListener("click", function () { close(); });
+    addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen) close(true); });
+    $$("a", card).forEach(function (a) {
+      a.addEventListener("click", function () {
+        var u = new URL(a.href, location.href);
+        if (u.pathname === location.pathname && u.search === location.search) close(); // same page link: just close
+      });
+    });
+  }
+  function initTicker() { // top strip: one line at a time, each fading down as the next drops in
+    var items = $$(".ticker li"); if (items.length < 2 || reduce) return;
+    var i = 0;
+    setInterval(function () {
+      var cur = items[i]; i = (i + 1) % items.length; var next = items[i];
+      cur.classList.remove("on"); cur.classList.add("off");
+      next.classList.remove("off"); next.classList.add("on");
+      setTimeout(function () { cur.classList.remove("off"); }, 700);
+    }, 3200);
+  }
+  function initCounters() { // stats count up from zero the first time they scroll into view
+    var els = $$("[data-count]"); if (!els.length || reduce || !("IntersectionObserver" in window)) return;
+    els.forEach(function (el) { el.textContent = (0).toFixed(+el.dataset.decimals || 0); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return; io.unobserve(e.target);
+        var el = e.target, end = parseFloat(el.dataset.count), dec = +el.dataset.decimals || 0, t0 = null, dur = 1400;
+        requestAnimationFrame(function step(t) {
+          if (t0 === null) t0 = t;
+          var p = Math.min(1, (t - t0) / dur), eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = (end * eased).toFixed(dec);
+          if (p < 1) requestAnimationFrame(step); else el.textContent = end.toFixed(dec);
+        });
+      });
+    }, { threshold: 0.6 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+  function initChips() { // kitten filters: one row for breed, one for status
+    var chips = $$(".chip[data-filter]"); if (!chips.length) return;
+    var state = { breed: "all", status: "all" }, empty = $(".kittens-empty");
+    function apply() {
+      var shown = 0;
+      $$(".kitten[data-breed]").forEach(function (k) {
+        var ok = (state.breed === "all" || k.dataset.breed === state.breed) && (state.status === "all" || k.dataset.status === state.status);
+        k.classList.toggle("hide", !ok); if (ok) shown++;
+      });
+      chips.forEach(function (x) { var on = state[x.dataset.group] === x.dataset.filter; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+      if (empty) empty.hidden = shown > 0;
+    }
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () { state[c.dataset.group] = c.dataset.filter; apply(); });
+    });
+    var want = params.get("breed");
+    if (want && chips.some(function (c) { return c.dataset.group === "breed" && c.dataset.filter === want; })) state.breed = want;
+    apply();
+  }
+
+  /* Viewing booking: checks every field, then hands the request to WhatsApp */
+  function initBooking() {
+    var form = $("#book-form"); if (!form) return;
+    var btn = $("button[type=submit]", form), done = $(".form-done", form), pick = $(".pick", form);
+    var kitten = null, date = form.elements.date;
+    var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    date.min = today.toISOString().slice(0, 10);
+
+    var id = params.get("kitten"), list = window.CC_KITTENS || [];
+    kitten = list.filter(function (k) { return k.id === id; })[0] || null;
+    if (kitten && pick) {
+      $("img", pick).src = kitten.img; $("img", pick).alt = kitten.name;
+      $("b", pick).textContent = kitten.name; $("div span:last-child", pick).textContent = kitten.breed;
+      pick.hidden = false;
+      var box = form.querySelector('input[name="breed"][data-code="' + kitten.code + '"]'); if (box) box.checked = true;
+      $("button", pick).addEventListener("click", function () { kitten = null; pick.hidden = true; });
+    }
+
+    function label(text) { $$(".roll > span", btn).forEach(function (s) { s.textContent = text; }); if (!$(".roll", btn)) btn.textContent = text; }
+    function fail(field, msg) {
+      field.classList.add("invalid"); $(".err", field).textContent = msg;
+      field.classList.remove("shake"); void field.offsetWidth; field.classList.add("shake");
+      var input = $("input, select", field); if (input) input.setAttribute("aria-invalid", "true");
+      return field;
+    }
+    function clear(field) { field.classList.remove("invalid", "shake"); $$("input, select", field).forEach(function (i) { i.removeAttribute("aria-invalid"); }); }
+    $$(".field", form).forEach(function (f) {
+      f.addEventListener("input", function () { clear(f); }); f.addEventListener("change", function () { clear(f); });
+    });
+    function val(name) { return (form.elements[name].value || "").trim(); }
+    function checked(name) { return $$('input[name="' + name + '"]:checked', form).map(function (i) { return i.value; }); }
+    function F(name) { return form.querySelector('[data-field="' + name + '"]'); }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var bad = [];
+      $$(".field", form).forEach(clear);
+      if (!val("pax")) bad.push(fail(F("pax"), "Please choose how many people are coming."));
+      if (!val("date")) bad.push(fail(F("date"), "Please choose a date."));
+      else if (val("date") < date.min) bad.push(fail(F("date"), "Please choose today or a later date."));
+      if (!val("time")) bad.push(fail(F("time"), "Please choose a time of day."));
+      if (val("name").length < 2) bad.push(fail(F("name"), "Please enter your full name."));
+      if (val("phone").replace(/\D/g, "").length < 8) bad.push(fail(F("phone"), "Please enter a phone number with at least 8 digits."));
+      if (val("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email"))) bad.push(fail(F("email"), "Please enter a valid email address, or leave it empty."));
+      if (!checked("kids").length) bad.push(fail(F("kids"), "Please tell us if any children are coming."));
+      if (!checked("breed").length) bad.push(fail(F("breed"), "Please choose at least one breed."));
+      if (!form.elements.agree.checked) bad.push(fail(F("agree"), "Please tick this box to continue."));
+      if (bad.length) { var first = $("input, select", bad[0]); if (first) first.focus(); return; }
+
+      var when = new Date(val("date") + "T12:00:00").toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      var lines = ["Hello Cat Connoisseur, I would like to book a private kitten viewing.", "",
+        "Name: " + val("name"), "Phone: " + val("phone")];
+      if (val("email")) lines.push("Email: " + val("email"));
+      lines.push("Visitors: " + val("pax"), "Children coming: " + checked("kids")[0], "Preferred date: " + when, "Preferred time: " + val("time"),
+        "Breed: " + checked("breed").join(", "), "Gender preference: " + (checked("gender")[0] || "No preference"));
+      if (kitten) lines.push("Kitten: " + kitten.name + " (" + kitten.breed + ")");
+      var url = "https://wa.me/6585119589?text=" + encodeURIComponent(lines.join("\n"));
+
+      btn.disabled = true; label("Opening WhatsApp");
+      var win = window.open(url, "_blank", "noopener");
+      $("a.link", done).href = url;
+      $("p", done).textContent = win === null && !/Mobi|Android/i.test(navigator.userAgent)
+        ? "WhatsApp did not open. Your details are still here. Use the link below to send your request."
+        : "Your request is ready in WhatsApp. Press send there and it reaches us. We will reply on WhatsApp to confirm your slot.";
+      done.hidden = false; done.scrollIntoView({ block: "nearest" });
+      setTimeout(function () { btn.disabled = false; label("Send request on WhatsApp"); }, 4000);
     });
   }
   function initVideos() { // only play looping videos while they are on screen
@@ -240,14 +708,13 @@
     vids.forEach(function (v) { io.observe(v); });
   }
 
-  function initTourToggles() { // pause / play for inline room-tour videos
-    $$(".tour-toggle").forEach(function (b) {
-      var v = $("video", b.parentNode);
-      b.addEventListener("click", function () {
+  function initTourToggles() { // click (or Enter / Space) on an inline room tour video pauses and plays it
+    $$("video[data-toggle]").forEach(function (v) {
+      function toggle() {
         if (v.paused) { v.dataset.userPaused = ""; v.play(); } else { v.dataset.userPaused = "1"; v.pause(); }
-      });
-      v.addEventListener("play", function () { b.textContent = "Pause"; b.setAttribute("aria-label", "Pause room tour"); });
-      v.addEventListener("pause", function () { b.textContent = "Play"; b.setAttribute("aria-label", "Play room tour"); });
+      }
+      v.addEventListener("click", toggle);
+      v.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
     });
   }
 
@@ -264,7 +731,8 @@
   initMarquee();
   if (params.has("demo")) buildSwitcher(); // internal only: add ?demo to the URL to compare preloaders
   initTourToggles();
-  initNav(); initChips(); initKoko(); initTour(); initVideos();
-  doc.addEventListener("cc:ready", initReveals, { once: true });
+  initNav(); initTicker(); initCounters(); initChips(); initKoko(); initRunner(); initPlay(); initWand(); initTour(); initVideos();
+  initButtons(); initTransitions(); prepQueues(); initBooking();
+  doc.addEventListener("cc:ready", playQueues, { once: true });
   runPreloader(preId);
 })();

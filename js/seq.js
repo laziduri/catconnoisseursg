@@ -1,1 +1,1 @@
-window.CC_SEQ={koko:{n:49,path:'assets/seq/koko/k_',center:0.5},hotel:{n:121,path:'assets/seq/hotel/h_'}};
+window.CC_SEQ={koko:{n:49,path:'assets/seq/koko/k_'},blh:{n:63,path:'assets/seq/blh/f_'},bsh:{n:51,path:'assets/seq/bsh/f_'},rag:{n:53,path:'assets/seq/rag/f_'},hotel:{n:121,path:'assets/seq/hotel/h_'}};

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a private kitten viewing | Cat Connoisseur, Joo Chiat</title>
+<meta name="description" content="Book a private kitten viewing at Cat Connoisseur, 362 Joo Chiat Road, Singapore. Choose a date and the breed you would like to see.">
+<link rel="icon" href="assets/img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap"></noscript>
+<link rel="stylesheet" href="css/style.css?v=21">
+<script src="js/config.js?v=1"></script>
+</head>
+<body class="is-loading" data-pre="0">
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Cat Connoisseur home"><img src="assets/img/logo.svg" alt="Cat Connoisseur" width="40" height="40"></a>
+  <nav class="nav" aria-label="Primary"><a href="index.html">Home</a><a href="cats.html">Kittens</a><a href="hotel.html">Cat Hotel</a><a href="index.html#match">Purrfect Match</a><a href="index.html#why">About</a><a href="contact.html">Contact</a></nav>
+  <a class="btn solid header-cta" href="book.html">Book a viewing</a>
+  <button class="menu-btn" type="button" aria-expanded="false">Menu <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+</header>
+<ul class="ticker" aria-label="Why Cat Connoisseur">
+  <li class="on">Lifetime genetic guarantees</li>
+  <li>Champion-bloodline kittens</li>
+  <li>Rated 5.0 from 185 Google reviews</li>
+</ul>
+<div class="mobile-menu"><a href="index.html">Home</a><a href="cats.html">Kittens</a><a href="hotel.html">Cat Hotel</a><a href="index.html#match">Purrfect Match</a><a href="index.html#why">About</a><a href="contact.html">Contact</a></div>
+
+<main>
+<section class="page-top">
+  <div class="wrap">
+    <div class="head" data-q>
+      <h1 class="display d-xl" data-words>Book a private kitten viewing in Joo Chiat</h1>
+      <p class="lede" data-words>For families thinking of bringing a pedigree kitten home. Choose a date, tell us which breed you would like to see, and we will have the right kittens ready to meet you.</p>
+    </div>
+    <div class="book-grid">
+      <form class="form" id="book-form" novalidate>
+        <div class="pick" hidden><img src="" alt="" width="64" height="64"><div><span class="small">Your pick</span><b></b><span></span></div><button type="button">Remove</button></div>
+
+        <fieldset>
+          <legend>1. Who is coming</legend>
+          <div class="field" data-field="pax">
+            <label for="f-pax">Number of people</label>
+            <select id="f-pax" name="pax" required><option value="">Choose</option><option>1 person</option><option>2 people</option><option>3 people</option><option>4 people</option><option>5 or more people</option></select>
+            <span class="err" role="alert"></span>
+          </div>
+          <div class="field" data-field="kids">
+            <span class="lab">Are any children coming with you?</span>
+            <div class="opts"><label><input type="radio" name="kids" value="Yes"> Yes</label><label><input type="radio" name="kids" value="No"> No</label></div>
+            <span class="err" role="alert"></span>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. When you would like to visit</legend>
+          <div class="two">
+            <div class="field" data-field="date">
+              <label for="f-date">Preferred date</label>
+              <input id="f-date" type="date" name="date" required>
+              <span class="err" role="alert"></span>
+            </div>
+            <div class="field" data-field="time">
+              <label for="f-time">Preferred time of day</label>
+              <select id="f-time" name="time" required><option value="">Choose</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+              <span class="err" role="alert"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Your details</legend>
+          <div class="field" data-field="name">
+            <label for="f-name">Full name</label>
+            <input id="f-name" type="text" name="name" autocomplete="name" required>
+            <span class="err" role="alert"></span>
+          </div>
+          <div class="two">
+            <div class="field" data-field="phone">
+              <label for="f-phone">Phone number</label>
+              <input id="f-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="8123 4567" required>
+              <span class="err" role="alert"></span>
+            </div>
+            <div class="field" data-field="email">
+              <label for="f-email">Email (optional)</label>
+              <input id="f-email" type="email" name="email" inputmode="email" autocomplete="email">
+              <span class="err" role="alert"></span>
+            </div>
+          </div>
+          <div class="field" data-field="breed">
+            <span class="lab">Which breed would you like to view?</span>
+            <div class="opts"><label><input type="checkbox" name="breed" value="British Shorthair" data-code="bsh"> British Shorthair</label><label><input type="checkbox" name="breed" value="British Longhair" data-code="blh"> British Longhair</label><label><input type="checkbox" name="breed" value="Ragdoll" data-code="rag"> Ragdoll</label></div>
+            <span class="err" role="alert"></span>
+          </div>
+          <div class="field" data-field="gender">
+            <span class="lab">Do you prefer a boy or a girl? (optional)</span>
+            <div class="opts"><label><input type="radio" name="gender" value="No preference" checked> No preference</label><label><input type="radio" name="gender" value="Boy"> Boy</label><label><input type="radio" name="gender" value="Girl"> Girl</label></div>
+          </div>
+          <div class="field" data-field="agree">
+            <label class="agree"><input type="checkbox" name="agree" required> <span>I will only book if I am able to attend, and I will let Cat Connoisseur know in advance if my plans change.</span></label>
+            <span class="err" role="alert"></span>
+          </div>
+        </fieldset>
+
+        <div class="btn-row"><button class="btn solid" type="submit">Send request on WhatsApp</button></div>
+        <p class="form-note">Your request opens in WhatsApp, ready to send. We reply there to confirm your slot. See our <a href="privacy.html" style="text-decoration:underline">privacy policy</a>.</p>
+        <div class="form-done" hidden aria-live="polite"><p></p><a class="link" href="#" target="_blank" rel="noopener">Open WhatsApp again</a></div>
+      </form>
+
+      <div class="book-side" data-q>
+        <h2 class="display d-md" data-words>What to expect at your viewing</h2>
+        <p data-words>Cat Connoisseur specialises in British Shorthair, British Longhair and Ragdoll kittens from pedigree champion bloodlines.</p>
+        <ul data-item>
+          <li>Every kitten is health-checked, vaccinated and dewormed, with full pedigree papers.</li>
+          <li>Our cattery is open concept and cage-free, so you meet the kittens as they roam and play.</li>
+          <li>Sessions are kept to no more than two groups at a time.</li>
+          <li>Viewings are at 362 Joo Chiat Road, #03-01, Singapore 427607.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="foot-top">
+    <div class="foot-brand">
+      <img src="assets/img/logo.svg" alt="Cat Connoisseur" width="44" height="44">
+      <ul class="foot-social">
+        <li><a href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a></li>
+        <li><a href="https://www.facebook.com/people/Cat-Connoisseur/61555374961053/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.5V21z"/></svg></a></li>
+        <li><a href="https://www.youtube.com/channel/UCyeJJmItsgWaRyg7cTQgFHQ" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></svg></a></li>
+      </ul>
+      <address><b>Cat Connoisseur Pte. Ltd.</b><br>362 Joo Chiat Road, #03-01<br>Singapore 427607<br><a href="tel:+6585119589">+65 8511 9589</a><br>AVS Licence AS24A00006</address>
+    </div>
+    <div class="foot-cols">
+      <div><h3>Explore</h3><ul><li><a href="index.html">Home</a></li><li><a href="cats.html">Kittens</a></li><li><a href="hotel.html">Cat Hotel</a></li><li><a href="index.html#match">Purrfect Match</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="index.html#why">About</a></li><li><a href="index.html#reviews">Reviews</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 Cat Connoisseur Pte. Ltd. (UEN 202349403K). All rights reserved.</span>
+    <nav aria-label="Legal"><a href="terms.html">Terms and Policies</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a></nav>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/6585119589" target="_blank" rel="noopener" aria-label="Chat with Cat Connoisseur on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.200L2.700 21.300l4.600-1.200A9.400 9.400 0 1 0 12 2.600z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path transform="translate(6 6) scale(.5)" fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></a>
+
+<script src="js/seq.js?v=8"></script>
+<script src="js/kittens.js?v=1"></script>
+<script src="js/site.js?v=16"></script>
+</body>
+</html>
