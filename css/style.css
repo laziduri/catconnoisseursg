@@ -652,3 +652,13 @@ body.menu-open .wand { opacity: 0; }
 
 /* the play clips sit on pure white, so nothing is faded or hidden at the edges */
 .hero-white .play-stage { -webkit-mask-image: none; mask-image: none; }
+
+/* hero: "Singapore's Premium" stays on one line and the two buttons sit side by side */
+@media (min-width: 1001px) {
+  .hero-white .hero-left .display { font-size: clamp(2rem, 3.45vw, 3.5rem); }
+  .hero-white .hero-left .display { width: min-content; }  /* breaks only before "Cattery" */
+  .hero-white .hero-left .lede { max-width: 40ch; }
+  .hero-mid .btn-row { flex-direction: row; flex-wrap: nowrap; align-items: center; }
+  .hero-mid .btn-row .btn { padding: 0.9em 1.2em; }
+}
+.nb { white-space: nowrap; }
