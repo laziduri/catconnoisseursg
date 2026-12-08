@@ -160,22 +160,13 @@ li.open > .drawer-sub > ul { padding-top: 8px; padding-bottom: 10px; }
 .drawer-sub a:hover .roll > span, .drawer-sub a:focus-visible .roll > span { transform: translateY(-100%); }
 
 /* the kittens sit behind the card; one leans out from its left edge at a time */
-.drawer-cat { position: fixed; z-index: 80; right: calc(min(560px, 100vw - 24px) + 12px - 56px); top: 20vh; width: clamp(160px, 15vw, 240px); height: auto;
   pointer-events: none; visibility: hidden; transform: translateX(105%);
   transition: transform 0.7s cubic-bezier(.45,0,.2,1), visibility 0s 0.7s; }
-body.menu-open .drawer-cat { visibility: visible; transition: transform 0.7s cubic-bezier(.45,0,.2,1), visibility 0s; }
 /* the kitten eases out slowly and settles, no snap or bounce */
-body.menu-open .drawer-cat.out { transform: none; transition: transform 1.3s cubic-bezier(.22,1,.36,1) 0.25s, visibility 0s; }
-body.menu-open.drawer-first .drawer-cat.out { transition: transform 1.8s cubic-bezier(.22,1,.36,1) 0.6s, visibility 0s; }
-body:not(.menu-open) .drawer-cat { transform: translateX(calc(100% + 640px)); }
 @media (max-width: 720px) {
   body.menu-open .site-header, body.menu-open main, body.menu-open .cta, body.menu-open .site-footer, body.menu-open .wa { transform: translateX(-4vw) scale(0.92); }
   .drawer { padding: 14px 20px 18px; }
   /* the card fills the phone, so the kitten leans in from the screen's right edge, under the menu words */
-  .drawer-cat { z-index: 95; width: 132px; top: auto; bottom: 86px; right: 0; }
-  body.menu-open .drawer-cat { transform: translateX(110%); }
-  body.menu-open .drawer-cat.out { transform: translateX(12%); }
-  body:not(.menu-open) .drawer-cat { transform: translateX(110%); }
   .drawer-drop { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -662,3 +653,26 @@ body.menu-open .wand { opacity: 0; }
   .hero-mid .btn-row .btn { padding: 0.9em 1.2em; }
 }
 .nb { white-space: nowrap; }
+
+/* menu card: the bold capital style, a little smaller than before */
+.drawer-links a, .drawer-drop { font-size: clamp(1.9rem, 3.3vw, 2.8rem); }
+@media (max-width: 720px) { .drawer-links a, .drawer-drop { font-size: 1.9rem; } }
+.drawer-sub a { font-size: clamp(1rem, 1.3vw, 1.15rem); }
+
+
+/* ---------- Peeking cats ride along with the menu card ---------- */
+/* the box has the card's exact size and slide, sits just behind it, and each cat only moves relative to the card's left edge */
+.drawer-cats { position: fixed; z-index: 80; top: 12px; right: 12px; bottom: 12px; width: min(560px, calc(100vw - 24px)); pointer-events: none;
+  transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform 0.9s cubic-bezier(.7,0,.2,1), visibility 0s 0.9s; }
+body.menu-open .drawer-cats { transform: none; visibility: visible; transition: transform 0.9s cubic-bezier(.7,0,.2,1), visibility 0s; }
+.drawer-cat { position: absolute; top: calc(20vh - 12px); right: calc(100% - 56px); width: clamp(160px, 15vw, 240px); height: auto;
+  transform: translateX(108%); transition: transform 0.5s cubic-bezier(.55,0,.25,1); will-change: transform; }
+.drawer-cat.out { transform: none; transition: transform 1.1s cubic-bezier(.22,1,.36,1) 0.2s; }
+body.drawer-first .drawer-cat.out { transition-delay: 0.75s; } /* the first cat waits until the card has landed */
+@media (max-width: 720px) {
+  /* the card fills the phone, so the cat leans in from the right edge, in front of the card */
+  .drawer-cats { z-index: 95; overflow: hidden; border-radius: 22px; }
+  .drawer-cat { top: auto; bottom: 74px; right: 0; width: 132px; transform: translateX(110%); }
+  .drawer-cat.out { transform: translateX(12%); }
+}
+@media (prefers-reduced-motion: reduce) { .drawer-cats, .drawer-cat { transition: none !important; } }

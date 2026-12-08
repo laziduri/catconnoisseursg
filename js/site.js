@@ -412,11 +412,9 @@
       var t = 0;
       $$("[data-words], [data-item]", q).forEach(function (el) {
         if (el.closest("[data-q]") !== q) return;
-        if (el.hasAttribute("data-words")) {
-          // every word, in headings and sub lines alike, fades in about 80ms after the one before
-          var words = splitWords(el), step = 0.07;
-          words.forEach(function (w) { w.style.setProperty("--d", t.toFixed(3) + "s"); t += step; });
-          t += 0.08;
+        if (el.hasAttribute("data-words")) { // headings and sub lines fade in as one piece, not word by word
+          el.setAttribute("data-item", "");
+          el.style.setProperty("--d", t.toFixed(3) + "s"); t += 0.12;
         } else {
           el.style.setProperty("--d", t.toFixed(3) + "s"); t += 0.15;
         }
@@ -508,11 +506,13 @@
       '<a href="https://www.facebook.com/people/Cat-Connoisseur/61555374961053/" target="_blank" rel="noopener">Facebook</a>' +
       '<a href="https://www.youtube.com/channel/UCyeJJmItsgWaRyg7cTQgFHQ" target="_blank" rel="noopener">YouTube</a>' +
       '<a href="https://wa.me/6585119589" target="_blank" rel="noopener">WhatsApp</a></div>';
-    var cats = {};
+    var cats = {}, catBox = doc.createElement("div");
+    catBox.className = "drawer-cats"; catBox.setAttribute("aria-hidden", "true");
+    body.appendChild(catBox); // moves together with the card, so a hidden cat can never show outside its edge
     Object.keys(PEEK).forEach(function (k) {
       var im = doc.createElement("img");
       im.className = "drawer-cat"; im.src = PEEK[k]; im.alt = ""; im.setAttribute("aria-hidden", "true"); im.decoding = "async";
-      cats[k] = im; body.appendChild(im);
+      cats[k] = im; catBox.appendChild(im);
     });
     var veil = doc.createElement("div"); veil.className = "drawer-veil";
     body.appendChild(veil); body.appendChild(card);
