@@ -16,7 +16,7 @@
      Each page has a default (data-pre on <body>); ?pre=N overrides.
   ------------------------------------------------------------------ */
   var PRE = {
-    1: { cls: "pre--paw", src: "assets/video/pre-paw.mp4", exitAt: 4.75, light: true, rate: 2.2 },
+    1: { cls: "pre--paw", src: "assets/video/pre-paw.mp4?v=2", exitAt: 2.3, light: true, rate: 1.5 },
     2: { cls: "pre--portal", src: "assets/video/pre-portal.mp4", exitAt: 4.2, origin: [0.484, 0.617] },
     3: { cls: "pre--koko", src: "assets/video/pre-koko.mp4", exitAt: 5.9, word: true },
     4: { logo: true }
