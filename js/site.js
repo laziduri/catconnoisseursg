@@ -16,7 +16,7 @@
      Each page has a default (data-pre on <body>); ?pre=N overrides.
   ------------------------------------------------------------------ */
   var PRE = {
-    1: { cls: "pre--paw", src: "assets/video/pre-paw.mp4", exitAt: 4.75, light: true },
+    1: { cls: "pre--paw", src: "assets/video/pre-paw.mp4", exitAt: 4.75, light: true, rate: 2.2 },
     2: { cls: "pre--portal", src: "assets/video/pre-portal.mp4", exitAt: 4.2, origin: [0.484, 0.617] },
     3: { cls: "pre--koko", src: "assets/video/pre-koko.mp4", exitAt: 5.9, word: true },
     4: { logo: true }
@@ -59,10 +59,10 @@
     var el = doc.createElement("div");
     el.className = "pre " + cfg.cls + (cfg.light ? " light-ui" : "");
     el.innerHTML =
-      '<video muted playsinline preload="auto" src="' + cfg.src + '"></video>' +
-      '<div class="pre-ui"><button class="pre-skip" type="button">Skip intro</button></div>';
+      '<video muted playsinline preload="auto" src="' + cfg.src + '"></video>';
     body.appendChild(el);
     var video = $("video", el), done = false, raf;
+    if (cfg.rate) { video.defaultPlaybackRate = cfg.rate; video.playbackRate = cfg.rate; }
 
     function finish() {
       if (done) return; done = true;
@@ -92,7 +92,6 @@
       if (t >= d) { finish(); return; }
       raf = requestAnimationFrame(tick);
     }
-    $(".pre-skip", el).addEventListener("click", finish);
     video.addEventListener("ended", finish);
     video.addEventListener("error", finish);
     var p = video.play();
@@ -469,14 +468,23 @@
      and a kitten leans out from behind the card's left edge. Each menu item
      has its own kitten; Kittens opens a small breed dropdown. */
   var PEEK = { blh: "assets/img/peek-blh.webp", bsh: "assets/img/peek-bsh.webp", rag: "assets/img/peek-rag.webp" };
-  var ITEM_CAT = { "index.html": "blh", "cats.html": "bsh", "hotel.html": "rag", "index.html#match": "blh", "index.html#why": "bsh", "contact.html": "rag" };
+  var ITEM_CAT = { "index.html": "blh", "cats.html": "bsh", "hotel.html": "rag", "purrfect-match.html": "blh", "about.html": "bsh", "testimonials.html": "rag", "blog.html": "rag", "faq.html": "blh", "contact.html": "bsh" };
   var BREEDS = [["cats.html", "All kittens", "blh"], ["cats.html?breed=bsh", "British Shorthair", "bsh"], ["cats.html?breed=blh", "British Longhair", "blh"], ["cats.html?breed=rag", "Ragdoll", "rag"]];
+  var CABINS = [["hotel.html", "Cat hotel overview", "rag"], ["premium-suite.html", "Premium Suite", "blh"], ["deluxe-suite.html", "Deluxe Suite", "bsh"],
+    ["single-suite.html", "Single Suite", "rag"], ["kitten-cabin.html", "Kitten Cabin", "blh"], ["deluxe-cabin.html", "Deluxe Cabin", "bsh"], ["double-deluxe-cabin.html", "Double Deluxe Cabin", "rag"]];
+  var DROPS = { "cats.html": BREEDS, "hotel.html": CABINS }; // menu items that open a smaller list
   var ITEM_NOTE = {
     "index.html": "KoKo, our cat families, Google reviews and the kittens available now.",
     "cats.html": "Available kittens by breed, with what is covered for each one.",
     "hotel.html": "Cat-only boarding: suites, cabins and nightly rates.",
-    "index.html#match": "Our personality quiz that suggests three kittens for your home.",
-    "index.html#why": "Who we are and why families choose Cat Connoisseur.",
+    "purrfect-match.html": "Our personality quiz that suggests three kittens for your home.",
+    "about.html": "Our story, our mission and the cat associations we work with.",
+    "testimonials.html": "Stories, photos and video reviews from our cat families.",
+    "blog.html": "Cat care guides for British Shorthair, British Longhair and Ragdoll owners.",
+    "faq.html": "Answers about viewings, health checks, prices and what is included.",
+    "premium-suite.html": "Our most spacious suite, for 4 to 5 cats.", "deluxe-suite.html": "A spacious suite for 2 to 3 cats.",
+    "single-suite.html": "A private suite for 1 to 2 cats.", "kitten-cabin.html": "A cosy private cabin for one kitten.",
+    "deluxe-cabin.html": "A roomier private cabin for one cat.", "double-deluxe-cabin.html": "Our longest private cabin, for one cat.",
     "contact.html": "Our Joo Chiat address, WhatsApp, phone and map.",
     "cats.html?breed=bsh": "Round faces and calm temperaments.",
     "cats.html?breed=blh": "Fluffy coats, gentle and affectionate.",
@@ -493,9 +501,10 @@
       '<a class="btn solid" href="book.html">Book a viewing</a></div>' +
       '<ul class="drawer-links">' + links.map(function (a, i) {
         var href = a.getAttribute("href"), cur = a.getAttribute("aria-current") ? ' aria-current="page"' : "", k = ITEM_CAT[href] || "blh";
-        if (href === "cats.html") { // Kittens: opens a smaller breed list instead of leaving the page
-          return '<li style="--i:' + i + '"><button class="drawer-drop" type="button" aria-expanded="false" aria-controls="drawer-breeds" data-cat="' + k + '"' + cur + ">" + rollLabel(a.textContent) + '<i aria-hidden="true"></i></button>' +
-            '<div class="drawer-sub" id="drawer-breeds"><ul>' + BREEDS.map(function (b) {
+        if (DROPS[href]) { // Kittens and Cat Hotel open a smaller list instead of leaving the page
+          var id = "drawer-sub-" + i;
+          return '<li style="--i:' + i + '"><button class="drawer-drop" type="button" aria-expanded="false" aria-controls="' + id + '" data-cat="' + k + '" data-key="' + href + '"' + cur + ">" + rollLabel(a.textContent) + '<i aria-hidden="true"></i></button>' +
+            '<div class="drawer-sub" id="' + id + '"><ul>' + DROPS[href].map(function (b) {
               return '<li><a href="' + b[0] + '" data-cat="' + b[2] + '">' + rollLabel(b[1]) + "</a></li>";
             }).join("") + "</ul></div></li>";
         }
@@ -534,17 +543,20 @@
       noteTimer = setTimeout(function () { note.textContent = t; if (t) note.classList.add("in"); }, 160);
     }
     $$("[data-cat]", card).forEach(function (el) {
-      var key = el.getAttribute("href") || "cats.html";
+      var key = el.getAttribute("href") || el.dataset.key || "cats.html";
       function hot() { if (!isOpen) return; showCat(el.dataset.cat); setNote(key); }
       el.addEventListener("pointerenter", hot);
       el.addEventListener("focus", hot);
     });
 
-    var drop = $(".drawer-drop", card);
-    if (drop) drop.addEventListener("click", function () {
-      var on = drop.getAttribute("aria-expanded") !== "true";
-      drop.setAttribute("aria-expanded", on); drop.parentNode.classList.toggle("open", on);
-      showCat(drop.dataset.cat);
+    var drops = $$(".drawer-drop", card);
+    drops.forEach(function (drop) {
+      drop.addEventListener("click", function () {
+        var on = drop.getAttribute("aria-expanded") !== "true";
+        drops.forEach(function (d) { if (d !== drop) { d.setAttribute("aria-expanded", "false"); d.parentNode.classList.remove("open"); } }); // one list open at a time
+        drop.setAttribute("aria-expanded", on); drop.parentNode.classList.toggle("open", on);
+        showCat(drop.dataset.cat);
+      });
     });
 
     // the page parts that step back together, all scaled around the same point on screen
@@ -612,6 +624,193 @@
     }, { threshold: 0.6 });
     els.forEach(function (el) { io.observe(el); });
   }
+  /* Cabin listing: two-month calendar, booking card, share and photo gallery */
+  function initStay() {
+    var stay = $(".stay"); if (!stay) return;
+    var data = JSON.parse(stay.dataset.stay), cal = $(".cal", stay), form = $(".book-card", stay);
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var view = new Date(today.getFullYear(), today.getMonth(), 1), start = null, end = null;
+    var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var fmt = function (d) { return d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); };
+    var nights = function () { return start && end ? Math.round((end - start) / 864e5) : 0; };
+    var arrow = function (dir) { return '<svg viewBox="0 0 16 16"><path d="' + (dir < 0 ? "M10 3L5 8l5 5" : "M6 3l5 5-5 5") + '"/></svg>'; };
+    function month(y, m, first, last) {
+      var d1 = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = (d1.getDay() + 6) % 7, h = "";
+      ["M", "T", "W", "T", "F", "S", "S"].forEach(function (x) { h += '<span class="dow">' + x + "</span>"; });
+      for (var i = 0; i < lead; i++) h += "<span></span>";
+      for (var d = 1; d <= days; d++) {
+        var dt = new Date(y, m, d), t = dt.getTime(), cls = [];
+        if (start && t === start.getTime()) cls.push("start");
+        if (end && t === end.getTime()) cls.push("end");
+        if (start && end && t > start && t < end) cls.push("in-range");
+        h += '<button type="button" data-t="' + t + '"' + (dt < today ? " disabled" : "") + (cls.length ? ' class="' + cls.join(" ") + '"' : "") +
+          ' aria-label="' + fmt(dt) + '">' + d + "</button>";
+      }
+      return '<div class="cal-month"><h3>' + (first ? '<button type="button" class="cal-nav prev" aria-label="Previous month"' + (view <= new Date(today.getFullYear(), today.getMonth(), 1) ? " disabled" : "") + ">" + arrow(-1) + "</button>" : "") +
+        MONTHS[m] + " " + y + (last ? '<button type="button" class="cal-nav next" aria-label="Next month">' + arrow(1) + "</button>" : "") + '</h3><div class="cal-grid">' + h + "</div></div>";
+    }
+    function render() {
+      var n = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+      cal.innerHTML = month(view.getFullYear(), view.getMonth(), true, false) + month(n.getFullYear(), n.getMonth(), false, true);
+      if (window.innerWidth <= 760) { var m1 = $(".cal-month", cal); $(".cal-month h3", cal).insertAdjacentHTML("beforeend", '<button type="button" class="cal-nav next" aria-label="Next month">' + arrow(1) + "</button>"); }
+      var sum = $(".cal-sum", stay);
+      sum.textContent = start && end ? nights() + (nights() === 1 ? " night" : " nights") + ": " + fmt(start) + " to " + fmt(end)
+        : start ? "Check-in " + fmt(start) + ". Now pick a check-out date." : "Pick a check-in date, then a check-out date.";
+      $$(".date-btn", form).forEach(function (b) { var d = b.dataset.which === "in" ? start : end; b.textContent = d ? fmt(d) : "Add date"; });
+      var rate = form.querySelector('input[name="rate"]:checked'), per = rate && rate.value === "public" ? data.public : data.member, tot = $(".total", form);
+      if (nights()) { tot.hidden = false; $(".tl", tot).textContent = "$" + per + " × " + nights() + (nights() === 1 ? " night" : " nights"); $(".tv", tot).textContent = "$" + per * nights(); }
+      else tot.hidden = true;
+    }
+    cal.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.classList.contains("prev")) { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); return render(); }
+      if (b.classList.contains("next")) { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); return render(); }
+      var d = new Date(+b.dataset.t);
+      if (!start || end || d <= start) { start = d; end = null; } else end = d;
+      $$(".field", form).forEach(function (f) { f.classList.remove("invalid"); });
+      render();
+    });
+    $(".cal-clear", stay).addEventListener("click", function () { start = end = null; render(); });
+    $$(".date-btn", form).forEach(function (b) { b.addEventListener("click", function () { $("#dates").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }); });
+    $$('input[name="rate"]', form).forEach(function (r) { r.addEventListener("change", render); });
+    function fail(name, msg) {
+      var f = form.querySelector('[data-field="' + name + '"]'); f.classList.add("invalid"); $(".err", f).textContent = msg;
+      f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); return f;
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      $$(".field", form).forEach(function (f) { f.classList.remove("invalid"); });
+      var bad = null;
+      if (!start) bad = fail("in", "Please choose a check-in date.");
+      else if (!end) bad = fail("out", "Please choose a check-out date.");
+      if (bad) { $(".date-btn", bad).focus(); return; }
+      var rate = form.querySelector('input[name="rate"]:checked'), isPub = rate && rate.value === "public", per = isPub ? data.public : data.member;
+      var msg = ["Hello Cat Connoisseur Hotel, I would like to book the " + data.name + ".", "",
+        "Check-in: " + fmt(start), "Check-out: " + fmt(end), "Nights: " + nights(), "Cats staying: " + form.elements.cats.value,
+        (rate ? "Rate: " + (isPub ? "Public" : "CC member") + ", $" + per + " a night" : "Rate: $" + per + " a night"), "Estimated total: $" + per * nights()].join("\n");
+      window.open("https://wa.me/6585119589?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    });
+    var share = $("[data-share]", stay);
+    if (share) share.addEventListener("click", function () {
+      if (navigator.share) { navigator.share({ title: document.title, url: location.href }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { $$(".roll > span", share).forEach(function (x) { x.textContent = "Link copied"; }); });
+    });
+    var lb = $(".lightbox");
+    $$("[data-photo]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        lb.hidden = false; body.classList.add("lb-open");
+        var f = $$(".lb-grid figure", lb)[+b.dataset.photo]; if (f) f.scrollIntoView({ block: "start" });
+        $("[data-close]", lb).focus();
+      });
+    });
+    function closeLb() { lb.hidden = true; body.classList.remove("lb-open"); }
+    $("[data-close]", lb).addEventListener("click", closeLb);
+    addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) closeLb(); });
+    if (location.hash === "#dates") setTimeout(function () { $("#dates").scrollIntoView({ block: "center" }); }, 300);
+    window.addEventListener("resize", render);
+    render();
+  }
+
+  /* FAQ: answers slide open and closed */
+  function initMatch() { // Purrfect Match quiz: four steps, then kittens in the chosen breeds and a WhatsApp hand-off
+    var form = $(".qz"); if (!form) return;
+    var steps = $$(".qz-step", form), labels = $$(".qz-steps li", form), bar = $(".qz-bar span", form), done = $(".qz-done", form), cur = 0;
+    var CODES = { "British Shorthair": "bsh", "British Longhair": "blh", "Ragdoll": "rag" };
+    function vals(name) { return $$('[name="' + name + '"]:checked', form).map(function (i) { return i.value; }); }
+    function show(n) {
+      cur = n;
+      steps.forEach(function (s, i) { s.classList.toggle("on", i === n); });
+      labels.forEach(function (l, i) { l.classList.toggle("on", i === n); l.classList.toggle("done", i < n); });
+      bar.style.width = ((n + 1) / steps.length * 100) + "%";
+      var top = form.getBoundingClientRect().top + scrollY - 110; if (scrollY > top) scrollTo({ top: top, behavior: "smooth" });
+    }
+    function check(step) {
+      var bad = [];
+      $$("[data-need]", step).forEach(function (f) {
+        var key = f.dataset.need, input = $("input", f), ok = input.type === "checkbox" || input.type === "radio" ? vals(key).length > 0 : input.value.trim().length > 1;
+        f.classList.toggle("invalid", !ok);
+        if (!ok) { bad.push(f); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+      });
+      if (bad.length) { var b = bad[0].querySelector("input"); if (b) b.focus({ preventScroll: true }); bad[0].scrollIntoView({ block: "center", behavior: "smooth" }); }
+      return !bad.length;
+    }
+    $$("[data-need] input", form).forEach(function (i) { i.addEventListener("input", function () { i.closest("[data-need]").classList.remove("invalid"); }); i.addEventListener("change", function () { i.closest("[data-need]").classList.remove("invalid"); }); });
+    $$("[data-next]", form).forEach(function (b) { b.addEventListener("click", function () { if (check(steps[cur])) show(cur + 1); }); });
+    $$("[data-back]", form).forEach(function (b) { b.addEventListener("click", function () { show(cur - 1); }); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); if (!check(steps[cur])) return;
+      var name = $('[name="name"]', form).value.trim(), breeds = vals("breed"), any = !breeds.length || breeds.indexOf("No preference") > -1;
+      var codes = breeds.map(function (b) { return CODES[b]; }).filter(Boolean);
+      var kits = (window.CC_KITTENS || []).filter(function (k) { return k.status !== "homed" && (any || codes.indexOf(k.code) > -1); });
+      $(".qz-kits", form).innerHTML = kits.map(function (k) {
+        return '<a class="qz-kit" href="book.html?kitten=' + k.id + '"><img src="' + k.img + '" alt="' + k.name + '"><b>' + k.name + "</b><span>" + [k.colour, k.breed].filter(Boolean).join(" ") + "</span></a>";
+      }).join("");
+      $(".qz-none", form).hidden = kits.length > 0;
+      $("[data-name]", form).textContent = name;
+      var sl = function (n, a, b) { var v = +$('[name="' + n + '"]', form).value; return v === 3 ? "In between" : (v < 3 ? a : b) + (v === 1 || v === 5 ? " (strongly)" : ""); };
+      var msg = ["Hi Cat Connoisseur, here are my Purrfect Match answers.", "Name: " + name, "Mobile: " + $('[name="mobile"]', form).value.trim(), "",
+        "Energy: " + sl("energy", "Chill and cuddle", "Play and run"), "Curiosity: " + sl("curiosity", "Gentle observer", "Tiny investigator"),
+        "Social: " + sl("social", "Introvert", "Social butterfly"), "Affection: " + sl("affection", "Don't-touch-me gremlin", "Bestie in training"), "",
+        "Lives with: " + vals("lives_with").join(", "), "Time away: " + vals("time_away").join(""), "Home: " + vals("home_type").join(""), "",
+        "Breed: " + breeds.join(", "), "Sex: " + vals("sex").join("")].join("\n");
+      $("[data-wa]", form).href = "https://wa.me/6585119589?text=" + encodeURIComponent(msg);
+      steps.forEach(function (s) { s.classList.remove("on"); }); $(".qz-steps", form).hidden = true; $(".qz-bar", form).hidden = true; done.hidden = false;
+      done.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+    $("[data-restart]", form).addEventListener("click", function () { done.hidden = true; $(".qz-steps", form).hidden = false; $(".qz-bar", form).hidden = false; show(0); });
+    show(0);
+  }
+  function initFaq() {
+    $$(".qa-q").forEach(function (q) {
+      q.addEventListener("click", function () {
+        var item = q.parentNode, on = !item.classList.contains("open");
+        item.classList.toggle("open", on); q.setAttribute("aria-expanded", on);
+      });
+    });
+  }
+  function initKittens() { // kitten cards are drawn from js/kittens.js, so a new batch is one file to edit
+    var box = $("[data-kittens]"), list = window.CC_KITTENS || []; if (!box || !list.length) return;
+    if (box.dataset.kittens === "open") list = list.filter(function (k) { return k.status !== "homed"; });
+    var promise = window.CC_KITTEN_PROMISE || [], covered = window.CC_KITTEN_COVERED || [];
+    var LABEL = { available: "Available", reserved: "Reserved", homed: "Found a loving home" };
+    var esc = function (t) { var d = doc.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML.replace(/"/g, "&quot;"); };
+    var html = list.map(function (k) {
+      var open = k.status !== "homed", line = [k.breed, k.colour].filter(Boolean).join(" · ");
+      var pills = [k.sex, k.born ? "Born " + k.born : ""].filter(Boolean).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
+      var wa = "https://wa.me/6585119589?text=" + encodeURIComponent("Hi Cat Connoisseur, I would like to ask about " + k.name + " (" + line + ").");
+      return '<article class="kitten kcard" data-breed="' + esc(k.code) + '" data-status="' + (open ? "available" : "homed") + '" data-item>' +
+        '<div class="ph"><img src="' + esc(k.img) + '" alt="' + esc(k.name + ", " + line) + '" loading="lazy"><span class="kc-status ' + esc(k.status) + '">' + (LABEL[k.status] || LABEL.available) + "</span></div>" +
+        '<div class="kc-body">' +
+          '<div class="kc-top"><h3 class="display d-md">' + esc(k.name) + "</h3>" + (pills ? '<div class="kc-pills">' + pills + "</div>" : "") + "</div>" +
+          '<p class="kc-line">' + esc(line) + "</p>" +
+          (k.quote ? '<p class="kc-quote">“' + esc(k.quote) + "”</p>" : "") +
+          '<div class="kc-promise">' + promise.map(function (t) { return "<b>" + esc(t) + "</b>"; }).join("") + "</div>" +
+          '<ul class="covered">' + (k.covered || covered).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
+          (open ? '<div class="kc-cta"><a class="btn solid" href="book.html?kitten=' + esc(k.id) + '">Book a private viewing</a>' +
+            '<div class="kc-alt"><a class="btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener">Instagram</a></div></div>' : "") +
+        "</div></article>";
+    }).join("");
+    box.insertAdjacentHTML("afterbegin", html);
+  }
+  function initVideoReviews() { // tap a video review to play it, with sound, in a simple overlay
+    var modal = $(".vmodal"); if (!modal) return; var v = $("video", modal);
+    function close() { v.pause(); v.removeAttribute("src"); v.load(); modal.hidden = true; body.classList.remove("vmodal-open"); }
+    doc.addEventListener("click", function (e) {
+      var b = e.target.closest(".vrev"); if (!b) return;
+      v.src = b.dataset.video; modal.hidden = false; body.classList.add("vmodal-open"); var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
+    $(".vmodal-x", modal).addEventListener("click", close);
+    modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+  }
+  function initTestimonials() { // "Read the full story" opens the rest of a testimonial
+    $$(".tc-toggle").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var card = b.closest(".tcard"), open = card.classList.toggle("open");
+        b.setAttribute("aria-expanded", open); b.textContent = open ? "Show less" : "Read the full story";
+      });
+    });
+  }
   function initChips() { // kitten filters: one row for breed, one for status
     var chips = $$(".chip[data-filter]"); if (!chips.length) return;
     var state = { breed: "all", status: "all" }, empty = $(".kittens-empty");
@@ -644,7 +843,7 @@
     kitten = list.filter(function (k) { return k.id === id; })[0] || null;
     if (kitten && pick) {
       $("img", pick).src = kitten.img; $("img", pick).alt = kitten.name;
-      $("b", pick).textContent = kitten.name; $("div span:last-child", pick).textContent = kitten.breed;
+      $("b", pick).textContent = kitten.name; $("div span:last-child", pick).textContent = [kitten.colour, kitten.breed].filter(Boolean).join(" ");
       pick.hidden = false;
       var box = form.querySelector('input[name="breed"][data-code="' + kitten.code + '"]'); if (box) box.checked = true;
       $("button", pick).addEventListener("click", function () { kitten = null; pick.hidden = true; });
@@ -731,7 +930,7 @@
   initMarquee();
   if (params.has("demo")) buildSwitcher(); // internal only: add ?demo to the URL to compare preloaders
   initTourToggles();
-  initNav(); initTicker(); initCounters(); initChips(); initKoko(); initRunner(); initPlay(); initWand(); initTour(); initVideos();
+  initNav(); initTicker(); initCounters(); initKittens(); initVideoReviews(); initTestimonials(); initChips(); initStay(); initFaq(); initMatch(); initKoko(); initRunner(); initPlay(); initWand(); initTour(); initVideos();
   initButtons(); initTransitions(); prepQueues(); initBooking();
   doc.addEventListener("cc:ready", playQueues, { once: true });
   runPreloader(preId);

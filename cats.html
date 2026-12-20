@@ -10,23 +10,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v=27">
+<link rel="stylesheet" href="css/style.css?v=44">
 <script src="js/config.js?v=1"></script>
 </head>
 <body class="is-loading" data-pre="0">
 
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Cat Connoisseur home"><img src="assets/img/logo.svg" alt="Cat Connoisseur" width="40" height="40"></a>
-  <nav class="nav" aria-label="Primary"><a href="index.html">Home</a><a href="cats.html" aria-current="page">Kittens</a><a href="hotel.html">Cat Hotel</a><a href="index.html#match">Purrfect Match</a><a href="index.html#why">About</a><a href="contact.html">Contact</a></nav>
+  <nav class="nav" aria-label="Primary"><a href="index.html">Home</a><a href="cats.html" aria-current="page">Kittens</a><a href="hotel.html">Cat Hotel</a><a href="purrfect-match.html">Purrfect Match</a><a href="about.html">About</a><a href="testimonials.html">Testimonials</a><a href="blog.html">Blog</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></nav>
   <a class="btn solid header-cta" href="book.html">Book a viewing</a>
   <button class="menu-btn" type="button" aria-expanded="false">Menu <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
 </header>
 <ul class="ticker" aria-label="Why Cat Connoisseur">
   <li class="on">Lifetime genetic guarantees</li>
   <li>Champion-bloodline kittens</li>
-  <li>Rated 5.0 from 185 Google reviews</li>
+  <li>Rated 5.0 <span class="tk-star" aria-hidden="true">★</span> from 185 Google reviews</li>
 </ul>
-<div class="mobile-menu"><a href="index.html">Home</a><a href="cats.html" aria-current="page">Kittens</a><a href="hotel.html">Cat Hotel</a><a href="index.html#match">Purrfect Match</a><a href="index.html#why">About</a><a href="contact.html">Contact</a></div>
+<div class="mobile-menu"><a href="index.html">Home</a><a href="cats.html" aria-current="page">Kittens</a><a href="hotel.html">Cat Hotel</a><a href="purrfect-match.html">Purrfect Match</a><a href="about.html">About</a><a href="testimonials.html">Testimonials</a><a href="blog.html">Blog</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div>
 
 <main>
 <section class="hero-video" aria-label="Kittens for sale" data-q>
@@ -60,31 +60,7 @@
         <button class="chip" type="button" data-group="status" data-filter="homed">Found a home</button>
       </div>
     </div>
-    <div class="kittens">
-      <a class="kitten" href="book.html?kitten=koko" data-breed="blh" data-status="available" data-item>
-        <div class="ph"><img src="assets/img/koko.jpg" alt="KoKo, Blue Golden British Long-Hair" loading="lazy"></div>
-        <div class="meta"><h3 class="display d-sm">KoKo</h3><span>Blue Golden British Long-Hair</span><span class="status">Available</span>
-          <ul class="covered"><li>Health-checked</li><li>Vaccinated</li><li>Dewormed</li><li>Pedigree papers</li></ul><span class="book">Book a viewing for KoKo</span>
-        </div>
-      </a>
-      <a class="kitten" href="book.html?kitten=ruby" data-breed="blh" data-status="available" data-item>
-        <div class="ph"><img src="assets/img/ruby.jpg" alt="Ruby, Golden Bi-Colour BLH" loading="lazy"></div>
-        <div class="meta"><h3 class="display d-sm">Ruby</h3><span>Golden Bi-Colour BLH</span><span class="status">Available</span>
-          <ul class="covered"><li>Health-checked</li><li>Vaccinated</li><li>Dewormed</li><li>Pedigree papers</li></ul><span class="book">Book a viewing for Ruby</span>
-        </div>
-      </a>
-      <a class="kitten" href="book.html?kitten=jasper" data-breed="blh" data-status="available" data-item>
-        <div class="ph"><img src="assets/img/jasper.jpg" alt="Jasper, Golden British Long-Hair" loading="lazy"></div>
-        <div class="meta"><h3 class="display d-sm">Jasper</h3><span>Golden British Long-Hair</span><span class="status">Available</span>
-          <ul class="covered"><li>Health-checked</li><li>Vaccinated</li><li>Dewormed</li><li>Pedigree papers</li></ul><span class="book">Book a viewing for Jasper</span>
-        </div>
-      </a>
-      <a class="kitten" href="cats.html" data-breed="bsh" data-status="homed" data-item>
-        <div class="ph"><img src="assets/img/jackson.jpg" alt="Jackson, British Shorthair" loading="lazy"></div>
-        <div class="meta"><h3 class="display d-sm">Jackson</h3><span>British Shorthair</span><span class="status">Found a loving home</span>
-          <ul class="covered"><li>Health-checked</li><li>Vaccinated</li><li>Dewormed</li><li>Pedigree papers</li></ul>
-        </div>
-      </a>
+    <div class="kittens" data-kittens>
       <p class="kittens-empty" hidden>No kittens are listed under this filter right now. <a href="https://wa.me/6585119589" target="_blank" rel="noopener">Message us on WhatsApp</a> to ask what is coming.</p>
     </div>
     </div>
@@ -97,10 +73,32 @@
     <div class="head">
       <h2 class="display d-lg" data-words>Find your kitten with the Purrfect Match quiz</h2>
       <p class="lede" data-words>Answer a few questions about your personality and care preferences, such as cuddly or playful, your household and time spent away from home, and we suggest three kittens that suit your home and heart.</p>
-      <div class="btn-row" data-item><a class="btn solid" href="index.html#match">See how Purrfect Match works</a></div>
+      <div class="btn-row" data-item><a class="btn solid" href="purrfect-match.html">See how Purrfect Match works</a></div>
     </div>
   </div>
 </section>
+<section class="section testi " data-testi>
+  <div class="wrap">
+    <div class="head" data-q>
+      <h2 class="display d-lg" data-words>What our kitten families say</h2>
+      <p class="lede" data-words>First-time owners and long-time cat people, on choosing their kitten with us.</p>
+      <div class="btn-row" data-item><a class="btn" href="testimonials.html">Read all testimonials</a></div>
+    </div>
+    <div class="tgrid three" data-q>
+      <article class="tcard" data-item>
+        <img src="assets/img/testimonials/t04.webp" alt="Tay Woo Chiao with their Cat Connoisseur kitten" loading="lazy">
+        <div class="tc-body"><blockquote>They were incredibly patient and comprehensive, taking time to educate me on every aspect of kitten care, which was extremely helpful as a first-time pet owner.</blockquote><p class="tc-who"><b>Tay Woo Chiao</b><span>First-time owner, Cottons</span></p></div>
+      </article><article class="tcard" data-item>
+        <img src="assets/img/testimonials/t03.webp" alt="JiaSin with their Cat Connoisseur kitten" loading="lazy">
+        <div class="tc-body"><blockquote>During the first visit, they encouraged a lot of hands-on interaction and engagement with the kitten so we can foster a bond with our future little one.</blockquote><p class="tc-who"><b>JiaSin</b><span>British Shorthair, Kiki</span></p></div>
+      </article><article class="tcard" data-item>
+        <img src="assets/img/testimonials/t18.webp" alt="Emily Goh with their Cat Connoisseur kitten" loading="lazy">
+        <div class="tc-body"><blockquote>As first time cat owners, we had a lot of concerns on how best to care for our little kitten but they were very patient in answering all our questions.</blockquote><p class="tc-who"><b>Emily Goh</b><span>First-time owners</span></p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <section class="cta" id="visit" data-q>
@@ -125,8 +123,8 @@
       <address><b>Cat Connoisseur Pte. Ltd.</b><br>362 Joo Chiat Road, #03-01<br>Singapore 427607<br><a href="tel:+6585119589">+65 8511 9589</a><br>AVS Licence AS24A00006</address>
     </div>
     <div class="foot-cols">
-      <div><h3>Explore</h3><ul><li><a href="index.html">Home</a></li><li><a href="cats.html">Kittens</a></li><li><a href="hotel.html">Cat Hotel</a></li><li><a href="index.html#match">Purrfect Match</a></li></ul></div>
-      <div><h3>Company</h3><ul><li><a href="index.html#why">About</a></li><li><a href="index.html#reviews">Reviews</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div><h3>Explore</h3><ul><li><a href="index.html">Home</a></li><li><a href="cats.html">Kittens</a></li><li><a href="hotel.html">Cat Hotel</a></li><li><a href="purrfect-match.html">Purrfect Match</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="about.html">About</a></li><li><a href="blog.html">Blog</a></li><li><a href="faq.html">FAQ</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     </div>
   </div>
   <div class="foot-bottom">
@@ -138,6 +136,7 @@
 <a class="wa" href="https://wa.me/6585119589" target="_blank" rel="noopener" aria-label="Chat with Cat Connoisseur on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.200L2.700 21.300l4.600-1.200A9.400 9.400 0 1 0 12 2.600z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path transform="translate(6 6) scale(.5)" fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></a>
 
 <script src="js/seq.js?v=8"></script>
-<script src="js/site.js?v=18"></script>
+<script src="js/kittens.js?v=2"></script>
+<script src="js/site.js?v=24"></script>
 </body>
 </html>
