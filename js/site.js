@@ -769,7 +769,7 @@
     });
   }
   function initKittens() { // kitten cards are drawn from js/kittens.js, so a new batch is one file to edit
-    var box = $("[data-kittens]"), list = window.CC_KITTENS || []; if (!box || !list.length) return;
+    var box = $("[data-kittens]"), list = window.CC_KITTENS || []; if (!box) return;
     if (box.dataset.kittens === "open") list = list.filter(function (k) { return k.status !== "homed"; });
     var promise = window.CC_KITTEN_PROMISE || [], covered = window.CC_KITTEN_COVERED || [];
     var LABEL = { available: "Available", reserved: "Reserved", homed: "Found a loving home" };
@@ -930,8 +930,30 @@
   initMarquee();
   if (params.has("demo")) buildSwitcher(); // internal only: add ?demo to the URL to compare preloaders
   initTourToggles();
-  initNav(); initTicker(); initCounters(); initKittens(); initVideoReviews(); initTestimonials(); initChips(); initStay(); initFaq(); initMatch(); initKoko(); initRunner(); initPlay(); initWand(); initTour(); initVideos();
-  initButtons(); initTransitions(); prepQueues(); initBooking();
-  doc.addEventListener("cc:ready", playQueues, { once: true });
-  runPreloader(preId);
+  /* The cats come from the website editor (/admin/): the "cats" table in Supabase once js/config.js has the two
+     values, or, before that, the draft list the editor keeps in this browser. If neither answers, js/kittens.js is used. */
+  function loadCats(done) {
+    var cfg = window.CC_CONFIG || {}, CODE = { "British Shorthair": "bsh", "British Longhair": "blh", "Ragdoll": "rag" }, over = false;
+    function use(rows) {
+      if (over) return; over = true;
+      if (rows) window.CC_KITTENS = rows.map(function (r) { return { id: r.id, name: r.name, breed: r.breed, code: CODE[r.breed] || r.code || "", colour: r.colour || "", sex: r.sex || "", born: r.born || "", status: r.status || "available", quote: r.quote || "", img: r.img || "" }; });
+      done();
+    }
+    if (!$("[data-kittens], #book-form, .qz")) return use(null);          // this page shows no cats
+    if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.fetch) {
+      setTimeout(function () { use(null); }, 3500);                        // never hold the page for a slow connection
+      fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/cats?select=*&order=sort.asc,created_at.asc", { headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey } })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (rows) { use(Array.isArray(rows) ? rows : null); }).catch(function () { use(null); });
+      return;
+    }
+    var draft = null;
+    try { draft = JSON.parse(localStorage.getItem("cc-cats-draft") || "null"); } catch (e) {}
+    use(Array.isArray(draft) ? draft.slice().sort(function (x, y) { return (x.sort || 0) - (y.sort || 0); }) : null);
+  }
+  loadCats(function () {
+    initNav(); initTicker(); initCounters(); initKittens(); initVideoReviews(); initTestimonials(); initChips(); initStay(); initFaq(); initMatch(); initKoko(); initRunner(); initPlay(); initWand(); initTour(); initVideos();
+    initButtons(); initTransitions(); prepQueues(); initBooking();
+    doc.addEventListener("cc:ready", playQueues, { once: true });
+    runPreloader(preId);
+  });
 })();

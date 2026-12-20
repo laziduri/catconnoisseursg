@@ -1,0 +1,6 @@
+# The two functions check the caller's sign-in themselves (supabase/functions/_shared/lib.ts), so the gateway check is off.
+[functions.publish]
+verify_jwt = false
+
+[functions.users]
+verify_jwt = false

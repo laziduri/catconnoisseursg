@@ -1,0 +1,64 @@
+name: Publish from CMS
+
+on:
+  repository_dispatch:
+    types: [cms-publish]      # sent by the Supabase function "publish" when someone presses Publish in /admin
+  workflow_dispatch:          # the "Run workflow" button, for a manual publish
+    inputs:
+      check_only:
+        description: "Only check: pull the changes and rebuild, report what would change, publish nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull the latest changes from the CMS
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 tools/cms/pull.py
+      - name: Write the changes into the pages
+        run: python3 tools/cms/cms.py
+      - name: Report what would change (check only)
+        if: ${{ inputs.check_only }}
+        run: |
+          echo "Files that would change:"; git status --short | head -40
+          echo "Total: $(git status --short | wc -l)"
+      - name: Commit and push
+        if: ${{ !inputs.check_only }}
+        run: |
+          git config user.name "Cat Connoisseur CMS"
+          git config user.email "cms@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed."; else
+            git commit -m "CMS: publish${{ github.event.client_payload.by && format(' (by {0})', github.event.client_payload.by) || '' }}"
+            for i in 1 2 3; do git push && break; git pull --rebase -X theirs origin main; done
+          fi
+      # A push made by a workflow does not always start a GitHub Pages build by itself, so ask for one.
+      - name: Rebuild the live site (GitHub Pages)
+        if: ${{ !inputs.check_only }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+      - name: Record the publish
+        if: ${{ !inputs.check_only }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PUBLISHED_BY: ${{ github.event.client_payload.by }}
+        run: python3 tools/cms/pull.py --done
