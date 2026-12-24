@@ -468,7 +468,7 @@
      and a kitten leans out from behind the card's left edge. Each menu item
      has its own kitten; Kittens opens a small breed dropdown. */
   var PEEK = { blh: "assets/img/peek-blh.webp", bsh: "assets/img/peek-bsh.webp", rag: "assets/img/peek-rag.webp" };
-  var ITEM_CAT = { "index.html": "blh", "cats.html": "bsh", "hotel.html": "rag", "purrfect-match.html": "blh", "about.html": "bsh", "testimonials.html": "rag", "blog.html": "rag", "faq.html": "blh", "contact.html": "bsh" };
+  var ITEM_CAT = { "index.html": "blh", "cats.html": "bsh", "hotel.html": "rag", "purrfect-match.html": "blh", "about.html": "bsh", "testimonials.html": "rag", "cat.html": "blh", "blog.html": "rag", "faq.html": "blh", "contact.html": "bsh" };
   var BREEDS = [["cats.html", "All kittens", "blh"], ["cats.html?breed=bsh", "British Shorthair", "bsh"], ["cats.html?breed=blh", "British Longhair", "blh"], ["cats.html?breed=rag", "Ragdoll", "rag"]];
   var CABINS = [["hotel.html", "Cat hotel overview", "rag"], ["premium-suite.html", "Premium Suite", "blh"], ["deluxe-suite.html", "Deluxe Suite", "bsh"],
     ["single-suite.html", "Single Suite", "rag"], ["kitten-cabin.html", "Kitten Cabin", "blh"], ["deluxe-cabin.html", "Deluxe Cabin", "bsh"], ["double-deluxe-cabin.html", "Double Deluxe Cabin", "rag"]];
@@ -511,10 +511,11 @@
         return '<li style="--i:' + i + '"><a href="' + href + '"' + cur + ' data-cat="' + k + '">' + rollLabel(a.textContent) + "</a></li>";
       }).join("") + "</ul>" +
       '<p class="drawer-note" aria-live="polite"></p>' +
-      '<div class="drawer-foot"><a href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener">Instagram</a>' +
-      '<a href="https://www.facebook.com/people/Cat-Connoisseur/61555374961053/" target="_blank" rel="noopener">Facebook</a>' +
-      '<a href="https://www.youtube.com/channel/UCyeJJmItsgWaRyg7cTQgFHQ" target="_blank" rel="noopener">YouTube</a>' +
-      '<a href="https://wa.me/6585119589" target="_blank" rel="noopener">WhatsApp</a></div>';
+      '<div class="drawer-foot icons">' +
+      '<a href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a>' +
+      '<a href="https://www.facebook.com/people/Cat-Connoisseur/61555374961053/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.2h2.4l.4-2.9h-2.8V9.1c0-.8.3-1.4 1.500-1.400h1.400V5.100c-.3 0-1.100-.100-2.100-.100-2.100 0-3.500 1.300-3.500 3.600v2.300H8.300v2.900h2.500V21z"/></svg></a>' +
+      '<a href="https://www.youtube.com/channel/UCyeJJmItsgWaRyg7cTQgFHQ" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></svg></a>' +
+      '<a href="https://wa.me/6585119589" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.200a9.700 9.700 0 0 0-8.300 14.800L2.300 21.800l4.900-1.300A9.700 9.700 0 1 0 12 2.200zm0 1.800a7.900 7.900 0 1 1-4 14.700l-.3-.2-2.900.8.8-2.800-.2-.3A7.900 7.900 0 0 1 12 4zm-3.300 3.900c-.2 0-.5.100-.7.400-.300.300-1 1-1 2.300s1 2.700 1.100 2.900c.100.200 2 3.100 4.900 4.300 2.400.9 2.900.8 3.400.7.500 0 1.700-.700 1.900-1.300.200-.700.200-1.200.200-1.300-.100-.100-.300-.200-.600-.400l-2-.9c-.300-.100-.500-.200-.700.100l-.9 1.200c-.200.200-.300.200-.600.100-.300-.200-1.200-.500-2.300-1.400-.900-.800-1.400-1.700-1.600-2-.200-.300 0-.5.100-.600l.4-.5c.200-.200.200-.300.300-.500.100-.200 0-.400 0-.500l-.9-2.200c-.200-.500-.400-.500-.600-.500z"/></svg></a>' + '</div>';
     var cats = {}, catBox = doc.createElement("div");
     catBox.className = "drawer-cats"; catBox.setAttribute("aria-hidden", "true");
     body.appendChild(catBox); // moves together with the card, so a hidden cat can never show outside its edge
@@ -768,40 +769,101 @@
       });
     });
   }
-  function initKittens() { // kitten cards are drawn from js/kittens.js, so a new batch is one file to edit
+  /* ---- kittens: cards, each cat's own page, and the browser (search + breed + status) ---- */
+  var KLABEL = { available: "Available", reserved: "Reserved", homed: "Found a loving home" };
+  function esc(t) { var d = doc.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML.replace(/"/g, "&quot;"); }
+  function catUrl(k) { return "cat.html?id=" + encodeURIComponent(k.id); }
+  function catLine(k) { return [k.breed, k.colour].filter(Boolean).join(" \u00b7 "); }
+  function catWa(k) { return "https://wa.me/6585119589?text=" + encodeURIComponent("Hi Cat Connoisseur, I would like to ask about " + k.name + " (" + catLine(k) + ")."); }
+  function catPromise() { return (window.CC_KITTEN_PROMISE || []).map(function (t) { return "<b>" + esc(t) + "</b>"; }).join(""); }
+  function catCovered(k) { return (k.covered || window.CC_KITTEN_COVERED || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join(""); }
+  function catCta(k) {
+    return '<div class="kc-cta"><a class="btn solid" href="book.html?kitten=' + esc(k.id) + '">Book a private viewing</a>' +
+      '<div class="kc-alt"><a class="btn" href="' + catWa(k) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener">Instagram</a></div></div>';
+  }
+  function kittenCard(k) {
+    var open = k.status !== "homed", line = catLine(k), url = catUrl(k);
+    var pills = [k.sex, k.born ? "Born " + k.born : ""].filter(Boolean).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
+    return '<article class="kitten kcard" data-breed="' + esc(k.code) + '" data-status="' + esc(k.status === "homed" || k.status === "reserved" ? k.status : "available") + '" data-find="' + esc([k.name, k.breed, k.colour, k.sex, KLABEL[k.status] || ""].join(" ").toLowerCase()) + '" data-item>' +
+      '<a class="ph" href="' + url + '" aria-label="See ' + esc(k.name) + '"><img src="' + esc(k.img) + '" alt="' + esc(k.name + ", " + line) + '" loading="lazy"><span class="kc-status ' + esc(k.status) + '">' + (KLABEL[k.status] || KLABEL.available) + "</span></a>" +
+      '<div class="kc-body">' +
+        '<div class="kc-top"><h3 class="display d-md"><a href="' + url + '">' + esc(k.name) + "</a></h3>" + (pills ? '<div class="kc-pills">' + pills + "</div>" : "") + "</div>" +
+        '<p class="kc-line">' + esc(line) + "</p>" +
+        (k.quote ? '<p class="kc-quote">\u201c' + esc(k.quote) + "\u201d</p>" : "") +
+        '<div class="kc-promise">' + catPromise() + "</div>" +
+        '<ul class="covered">' + catCovered(k) + "</ul>" +
+        '<a class="kc-more" href="' + url + '">View ' + esc(k.name) + "\u2019s page</a>" +
+        (open ? catCta(k) : "") +
+      "</div></article>";
+  }
+  function initKittens() { // kitten cards are drawn from the cats list (the website editor, or js/kittens.js)
     var box = $("[data-kittens]"), list = window.CC_KITTENS || []; if (!box) return;
     if (box.dataset.kittens === "open") list = list.filter(function (k) { return k.status !== "homed"; });
-    var promise = window.CC_KITTEN_PROMISE || [], covered = window.CC_KITTEN_COVERED || [];
-    var LABEL = { available: "Available", reserved: "Reserved", homed: "Found a loving home" };
-    var esc = function (t) { var d = doc.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML.replace(/"/g, "&quot;"); };
-    var html = list.map(function (k) {
-      var open = k.status !== "homed", line = [k.breed, k.colour].filter(Boolean).join(" · ");
-      var pills = [k.sex, k.born ? "Born " + k.born : ""].filter(Boolean).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
-      var wa = "https://wa.me/6585119589?text=" + encodeURIComponent("Hi Cat Connoisseur, I would like to ask about " + k.name + " (" + line + ").");
-      return '<article class="kitten kcard" data-breed="' + esc(k.code) + '" data-status="' + (open ? "available" : "homed") + '" data-item>' +
-        '<div class="ph"><img src="' + esc(k.img) + '" alt="' + esc(k.name + ", " + line) + '" loading="lazy"><span class="kc-status ' + esc(k.status) + '">' + (LABEL[k.status] || LABEL.available) + "</span></div>" +
-        '<div class="kc-body">' +
-          '<div class="kc-top"><h3 class="display d-md">' + esc(k.name) + "</h3>" + (pills ? '<div class="kc-pills">' + pills + "</div>" : "") + "</div>" +
+    box.insertAdjacentHTML("afterbegin", list.map(kittenCard).join(""));
+  }
+  function initCat() { // cat.html?id=koko : one cat's own page, then more cats to look at
+    var box = $("[data-catpage]"); if (!box) return;
+    var list = window.CC_KITTENS || [], id = params.get("id"), k = list.filter(function (x) { return x.id === id; })[0];
+    if (!k) {
+      box.innerHTML = '<div class="wrap cp-gone"><h1 class="display d-lg">This kitten is no longer listed</h1><p class="lede">It may have found its home. Have a look at the kittens we have now.</p><div class="btn-row"><a class="btn solid" href="cats.html#kittens">See all kittens</a></div></div>';
+    } else {
+      var open = k.status !== "homed", line = catLine(k), photos = [k.img].concat(k.photos || []).filter(Boolean);
+      var facts = [["Breed", k.breed], ["Colour", k.colour], ["Sex", k.sex], ["Born", k.born], ["Status", KLABEL[k.status] || KLABEL.available]].filter(function (f) { return f[1]; });
+      doc.title = k.name + ", " + line + " kitten | Cat Connoisseur";
+      var md = $('meta[name="description"]'); if (md) md.setAttribute("content", k.name + " is a " + line + " kitten at Cat Connoisseur, Joo Chiat, Singapore. " + (KLABEL[k.status] || "") + ". Book a private viewing.");
+      box.innerHTML = '<div class="wrap"><a class="small back" href="cats.html#kittens">All kittens</a><div class="cp">' +
+        '<div class="cp-gallery"><div class="cp-main"><img src="' + esc(photos[0] || "") + '" alt="' + esc(k.name + ", " + line) + '"></div>' +
+          (photos.length > 1 ? '<div class="cp-thumbs">' + photos.map(function (p, i) { return '<button type="button" class="' + (i ? "" : "on") + '" data-src="' + esc(p) + '" aria-label="Photo ' + (i + 1) + " of " + esc(k.name) + '"><img src="' + esc(p) + '" alt="" loading="lazy"></button>'; }).join("") + "</div>" : "") + "</div>" +
+        '<div class="cp-info"><span class="kc-status ' + esc(k.status) + '">' + (KLABEL[k.status] || KLABEL.available) + "</span>" +
+          '<h1 class="display d-xl">' + esc(k.name) + "</h1>" +
           '<p class="kc-line">' + esc(line) + "</p>" +
-          (k.quote ? '<p class="kc-quote">“' + esc(k.quote) + "”</p>" : "") +
-          '<div class="kc-promise">' + promise.map(function (t) { return "<b>" + esc(t) + "</b>"; }).join("") + "</div>" +
-          '<ul class="covered">' + (k.covered || covered).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
-          (open ? '<div class="kc-cta"><a class="btn solid" href="book.html?kitten=' + esc(k.id) + '">Book a private viewing</a>' +
-            '<div class="kc-alt"><a class="btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener">Instagram</a></div></div>' : "") +
-        "</div></article>";
-    }).join("");
-    box.insertAdjacentHTML("afterbegin", html);
+          (k.quote ? '<p class="kc-quote">\u201c' + esc(k.quote) + "\u201d</p>" : "") +
+          (k.about ? '<div class="cp-about">' + String(k.about).split(/\n+/).filter(Boolean).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" : "") +
+          '<dl class="cp-facts">' + facts.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("") + "</dl>" +
+          '<div class="kc-promise">' + catPromise() + "</div>" +
+          '<ul class="covered">' + catCovered(k) + "</ul>" +
+          (open ? catCta(k) : '<div class="kc-cta"><a class="btn solid" href="cats.html#kittens">See available kittens</a></div>') +
+        "</div></div></div>";
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest(".cp-thumbs button"); if (!b) return;
+        $(".cp-main img", box).src = b.dataset.src;
+        $$(".cp-thumbs button", box).forEach(function (x) { x.classList.toggle("on", x === b); });
+      });
+    }
+    var more = $("[data-cat-more]"); if (!more) return;
+    var rest = list.filter(function (x) { return x.id !== id && x.status !== "homed"; });
+    if (k) rest.sort(function (a, b) { return (b.breed === k.breed) - (a.breed === k.breed); });
+    rest = rest.slice(0, 3);
+    if (!rest.length) return;
+    $(".kittens", more).innerHTML = rest.map(kittenCard).join("");
+    more.hidden = false;
   }
   function initVideoReviews() { // tap a video review to play it, with sound, in a simple overlay
     var modal = $(".vmodal"); if (!modal) return; var v = $("video", modal);
+    // clear skip buttons under the video, as well as the player's own bar
+    var ctl = doc.createElement("div"); ctl.className = "vmodal-ctl";
+    ctl.innerHTML = '<button type="button" data-skip="-10">Back 10s</button><button type="button" data-play>Pause</button><button type="button" data-skip="10">Forward 10s</button>';
+    var boxv = doc.createElement("div"); boxv.className = "vmodal-box"; v.parentNode.insertBefore(boxv, v); boxv.appendChild(v); boxv.appendChild(ctl);
     function close() { v.pause(); v.removeAttribute("src"); v.load(); modal.hidden = true; body.classList.remove("vmodal-open"); }
     doc.addEventListener("click", function (e) {
       var b = e.target.closest(".vrev"); if (!b) return;
       v.src = b.dataset.video; modal.hidden = false; body.classList.add("vmodal-open"); var p = v.play(); if (p && p.catch) p.catch(function () {});
     });
+    ctl.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.skip) { var t = (v.currentTime || 0) + parseFloat(b.dataset.skip); v.currentTime = Math.max(0, Math.min(isFinite(v.duration) ? v.duration - 0.2 : t, t)); }
+      else if (v.paused) v.play(); else v.pause();
+    });
+    v.addEventListener("play", function () { $("[data-play]", ctl).textContent = "Pause"; });
+    v.addEventListener("pause", function () { $("[data-play]", ctl).textContent = "Play"; });
     $(".vmodal-x", modal).addEventListener("click", close);
     modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
-    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+    doc.addEventListener("keydown", function (e) {
+      if (modal.hidden) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowRight") v.currentTime = Math.min((v.duration || 1e9) - 0.2, v.currentTime + 10);
+      if (e.key === "ArrowLeft") v.currentTime = Math.max(0, v.currentTime - 10);
+    });
   }
   function initTestimonials() { // "Read the full story" opens the rest of a testimonial
     $$(".tc-toggle").forEach(function (b) {
@@ -811,23 +873,32 @@
       });
     });
   }
-  function initChips() { // kitten filters: one row for breed, one for status
-    var chips = $$(".chip[data-filter]"); if (!chips.length) return;
-    var state = { breed: "all", status: "all" }, empty = $(".kittens-empty");
+  function initChips() { // the kitten browser: a search box, and breed and status lists with counts
+    var kb = $("[data-kb]"); if (!kb) return;
+    var rows = $$(".kb-row", kb), input = $(".kb-search input", kb), count = $(".kb-count", kb), empty = $(".kittens-empty", kb), cards = $$(".kitten[data-breed]", kb);
+    var state = { breed: "all", status: "all", q: "" };
+    rows.forEach(function (r) { // how many cats each row holds
+      var g = r.parentNode.dataset.group, f = r.dataset.filter;
+      var n = cards.filter(function (k) { return f === "all" || k.dataset[g] === f; }).length;
+      var b = doc.createElement("span"); b.className = "n"; b.textContent = n; r.appendChild(b);
+    });
     function apply() {
-      var shown = 0;
-      $$(".kitten[data-breed]").forEach(function (k) {
-        var ok = (state.breed === "all" || k.dataset.breed === state.breed) && (state.status === "all" || k.dataset.status === state.status);
+      var shown = 0, words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      cards.forEach(function (k) {
+        var ok = (state.breed === "all" || k.dataset.breed === state.breed) && (state.status === "all" || k.dataset.status === state.status) &&
+          words.every(function (w) { return (k.dataset.find || "").indexOf(w) > -1; });
         k.classList.toggle("hide", !ok); if (ok) shown++;
       });
-      chips.forEach(function (x) { var on = state[x.dataset.group] === x.dataset.filter; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+      rows.forEach(function (x) { var on = state[x.parentNode.dataset.group] === x.dataset.filter; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+      if (count) count.textContent = shown + (shown === 1 ? " kitten" : " kittens");
       if (empty) empty.hidden = shown > 0;
     }
-    chips.forEach(function (c) {
-      c.addEventListener("click", function () { state[c.dataset.group] = c.dataset.filter; apply(); });
-    });
+    rows.forEach(function (r) { r.addEventListener("click", function () { state[r.parentNode.dataset.group] = r.dataset.filter; apply(); }); });
+    if (input) input.addEventListener("input", function () { state.q = input.value.trim(); apply(); });
+    var clear = $(".kb-clear", kb);
+    if (clear) clear.addEventListener("click", function () { state = { breed: "all", status: "all", q: "" }; if (input) input.value = ""; apply(); });
     var want = params.get("breed");
-    if (want && chips.some(function (c) { return c.dataset.group === "breed" && c.dataset.filter === want; })) state.breed = want;
+    if (want && rows.some(function (c) { return c.parentNode.dataset.group === "breed" && c.dataset.filter === want; })) state.breed = want;
     apply();
   }
 
@@ -936,10 +1007,10 @@
     var cfg = window.CC_CONFIG || {}, CODE = { "British Shorthair": "bsh", "British Longhair": "blh", "Ragdoll": "rag" }, over = false;
     function use(rows) {
       if (over) return; over = true;
-      if (rows) window.CC_KITTENS = rows.map(function (r) { return { id: r.id, name: r.name, breed: r.breed, code: CODE[r.breed] || r.code || "", colour: r.colour || "", sex: r.sex || "", born: r.born || "", status: r.status || "available", quote: r.quote || "", img: r.img || "" }; });
+      if (rows) window.CC_KITTENS = rows.map(function (r) { return { id: r.id, name: r.name, breed: r.breed, code: CODE[r.breed] || r.code || "", colour: r.colour || "", sex: r.sex || "", born: r.born || "", status: r.status || "available", quote: r.quote || "", img: r.img || "", photos: Array.isArray(r.photos) ? r.photos : [], about: r.about || "" }; });
       done();
     }
-    if (!$("[data-kittens], #book-form, .qz")) return use(null);          // this page shows no cats
+    if (!$("[data-kittens], [data-catpage], #book-form, .qz")) return use(null);          // this page shows no cats
     if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.fetch) {
       setTimeout(function () { use(null); }, 3500);                        // never hold the page for a slow connection
       fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/cats?select=*&order=sort.asc,created_at.asc", { headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey } })
@@ -951,7 +1022,7 @@
     use(Array.isArray(draft) ? draft.slice().sort(function (x, y) { return (x.sort || 0) - (y.sort || 0); }) : null);
   }
   loadCats(function () {
-    initNav(); initTicker(); initCounters(); initKittens(); initVideoReviews(); initTestimonials(); initChips(); initStay(); initFaq(); initMatch(); initKoko(); initRunner(); initPlay(); initWand(); initTour(); initVideos();
+    initNav(); initTicker(); initCounters(); initKittens(); initCat(); initVideoReviews(); initTestimonials(); initChips(); initStay(); initFaq(); initMatch(); initKoko(); initRunner(); initPlay(); initWand(); initTour(); initVideos();
     initButtons(); initTransitions(); prepQueues(); initBooking();
     doc.addEventListener("cc:ready", playQueues, { once: true });
     runPreloader(preId);

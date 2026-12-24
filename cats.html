@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v=51">
+<link rel="stylesheet" href="css/style.css?v=53">
 <script src="js/config.js?v=2"></script>
 </head>
 <body class="is-loading" data-pre="0">
@@ -46,22 +46,22 @@
       <p class="lede" data-words>Browse our currently available kittens by breed, then visit our Joo Chiat outlet to see them for yourself.</p>
     </div>
     <div data-q>
-    <div class="filters" data-item>
-      <div class="chips" role="group" aria-label="Filter by breed">
-        <button class="chip on" type="button" data-group="breed" data-filter="all">All breeds</button>
-        <button class="chip" type="button" data-group="breed" data-filter="bsh">British Shorthair</button>
-        <button class="chip" type="button" data-group="breed" data-filter="blh">British Longhair</button>
-        <button class="chip" type="button" data-group="breed" data-filter="rag">Ragdoll</button>
+    <div class="kb" data-kb data-item>
+      <aside class="kb-side" aria-label="Browse kittens">
+        <p class="kb-label">Browse by breed</p>
+        <div class="kb-list" data-group="breed"><button class="kb-row" type="button" data-filter="all"><span>All breeds</span></button><button class="kb-row" type="button" data-filter="bsh"><span>British Shorthair</span></button><button class="kb-row" type="button" data-filter="blh"><span>British Longhair</span></button><button class="kb-row" type="button" data-filter="rag"><span>Ragdoll</span></button></div>
+        <p class="kb-label">Status</p>
+        <div class="kb-list" data-group="status"><button class="kb-row" type="button" data-filter="all"><span>All</span></button><button class="kb-row" type="button" data-filter="available"><span>Available</span></button><button class="kb-row" type="button" data-filter="reserved"><span>Reserved</span></button><button class="kb-row" type="button" data-filter="homed"><span>Found a home</span></button></div>
+      </aside>
+      <div class="kb-main">
+        <div class="kb-bar">
+          <label class="kb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.500"/><path d="m20.500 20.500-4.200-4.200"/></svg><input type="search" placeholder="Search name, breed or colour…" aria-label="Search kittens" autocomplete="off"></label>
+          <span class="kb-count" aria-live="polite"></span>
+        </div>
+        <div class="kittens" data-kittens>
+          <p class="kittens-empty" hidden>No kittens match that right now. <button class="kb-clear" type="button">Show all kittens</button> or <a href="https://wa.me/6585119589" target="_blank" rel="noopener">message us on WhatsApp</a> to ask what is coming.</p>
+        </div>
       </div>
-      <div class="chips" role="group" aria-label="Filter by status">
-        <button class="chip on" type="button" data-group="status" data-filter="all">All</button>
-        <button class="chip" type="button" data-group="status" data-filter="available">Available</button>
-        <button class="chip" type="button" data-group="status" data-filter="reserved">Reserved</button>
-        <button class="chip" type="button" data-group="status" data-filter="homed">Found a home</button>
-      </div>
-    </div>
-    <div class="kittens" data-kittens>
-      <p class="kittens-empty" hidden>No kittens are listed under this filter right now. <a href="https://wa.me/6585119589" target="_blank" rel="noopener">Message us on WhatsApp</a> to ask what is coming.</p>
     </div>
     </div>
   </div>
@@ -137,6 +137,6 @@
 
 <script src="js/seq.js?v=8"></script>
 <script src="js/kittens.js?v=2"></script>
-<script src="js/site.js?v=26"></script>
+<script src="js/site.js?v=28"></script>
 </body>
 </html>

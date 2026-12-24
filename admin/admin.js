@@ -1317,8 +1317,8 @@ async function catShrink(file) {   // phone photos are huge: 1400 px is plenty f
 }
 function catModal(cat, all, done) {
   const isNew = !cat;
-  const c = Object.assign({ id: "", name: "", breed: BREEDS[0][0], colour: "", sex: "", born: "", status: "available", quote: "", img: "" }, cat || {});
-  let photo = c.img, busy = false;
+  const c = Object.assign({ id: "", name: "", breed: BREEDS[0][0], colour: "", sex: "", born: "", status: "available", quote: "", img: "", about: "", photos: [] }, cat || {});
+  let photo = c.img, busy = false, extra = (Array.isArray(c.photos) ? c.photos : []).slice();
   modal(`<h2>${isNew ? "Add a cat" : "Edit " + esc(c.name)}</h2>
     <div class="catform">
       <div class="catform__photo"><div class="catform__img" id="cImg" style="${photo ? bgUrl(imgSrc(photo)) : ""}">${photo ? "" : "<span>No photo yet</span>"}</div>
@@ -1331,6 +1331,8 @@ function catModal(cat, all, done) {
           <label class="field"><span>Born</span><input id="cBorn" value="${esc(c.born)}" maxlength="30" placeholder="1 Nov 2026"></label></div>
         <label class="field"><span>Status</span><select id="cStatus">${CAT_STATUS.map(v => `<option value="${v[0]}"${v[0] === c.status ? " selected" : ""}>${v[1]}</option>`).join("")}</select></label>
         <label class="field"><span>Personality, in one or two lines (optional)</span><textarea id="cQuote" rows="3" maxlength="220" placeholder="Curious and playful. Loves a feather toy and a warm lap.">${esc(c.quote)}</textarea></label>
+        <label class="field"><span>About this cat, for its own page (optional)</span><textarea id="cAbout" rows="4" maxlength="900" placeholder="A few sentences about its character, parents or habits.">${esc(c.about)}</textarea></label>
+        <div class="field"><span>More photos for its own page (optional, up to 6)</span><div class="catform__more" id="cMore"></div></div>
       </div>
     </div>
     <p class="login__err" id="cErr" hidden></p>
@@ -1347,6 +1349,23 @@ function catModal(cat, all, done) {
       };
       pick.click();
     };
+    const drawMore = () => {
+      $("#cMore", box).innerHTML = extra.map((u, i) => `<span class="catform__thumb" style="${bgUrl(imgSrc(u))}"><button type="button" data-rm="${i}" aria-label="Remove this photo">×</button></span>`).join("") +
+        (extra.length < 6 ? '<button class="btn" type="button" id="cAdd">Add a photo</button>' : "");
+      box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { extra.splice(+b.dataset.rm, 1); drawMore(); });
+      const add = $("#cAdd", box);
+      if (add) add.onclick = () => {
+        const pick = $("#filePick"); pick.value = ""; const was = pick.accept; pick.accept = "image/*";
+        pick.onchange = async () => {
+          const f = pick.files[0]; pick.accept = was; if (!f) return;
+          busy = true; add.textContent = "Uploading…";
+          try { extra.push(await Store.upload(await catShrink(f))); err(""); } catch (e) { err(e.message || String(e)); }
+          busy = false; drawMore();
+        };
+        pick.click();
+      };
+    };
+    drawMore();
     $("[data-no]", box).onclick = close;
     const del = $("[data-del]", box);
     if (del) del.onclick = async () => {
@@ -1362,7 +1381,7 @@ function catModal(cat, all, done) {
       if (!photo) return err("Please choose a photo.");
       const breed = $("#cBreed", box).value;
       const row = { id: c.id || catSlug(name, new Set(all.map(x => x.id))), name, breed, colour: norm($("#cColour", box).value), sex: $("#cSex", box).value, born: norm($("#cBorn", box).value),
-        status: $("#cStatus", box).value, quote: norm($("#cQuote", box).value), img: photo, sort: c.sort || (Math.max(0, ...all.map(x => x.sort || 0)) + 10) };
+        status: $("#cStatus", box).value, quote: norm($("#cQuote", box).value), about: $("#cAbout", box).value.trim(), photos: extra.slice(), img: photo, sort: c.sort || (Math.max(0, ...all.map(x => x.sort || 0)) + 10) };
       const b = $("[data-yes]", box); b.disabled = true; b.textContent = "Saving…";
       try {
         await Store.saveCat(row);
@@ -1373,7 +1392,7 @@ function catModal(cat, all, done) {
   });
 }
 async function viewCats() {
-  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Cats</h1><p class="muted">The kitten cards on the Home page and the Kittens page. A change here shows on the website straight away.</p></div>
+  view().innerHTML = `<div class="pagehead"><div class="grow"><h1>Cats</h1><p class="muted">Each cat gets a card on the Home and Kittens pages, and its own page. A change here shows on the website straight away.</p></div>
     <a class="btn" href="../cats.html#kittens" target="_blank" rel="noopener">${ic("external")}<span>See the Kittens page</span></a><button class="btn btn--dark" id="addCat">${ic("plus")}<span>Add a cat</span></button></div>
     <div id="catList"><div class="empty">Loading…</div></div>`;
   paintIcons(view());

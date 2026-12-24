@@ -118,6 +118,8 @@ create table if not exists cats (
   born text default '',                      -- as it should read on the card, e.g. "1 Nov 2026"
   status text not null default 'available' check (status in ('available', 'reserved', 'homed')),
   quote text default '',                     -- a line or two about its personality
+  about text default '',                     -- a longer description for the cat's own page
+  photos jsonb default '[]'::jsonb,          -- more photos for the cat's own page
   img text default '',                       -- photo address
   sort int default 0,
   created_at timestamptz default now(),
@@ -138,3 +140,7 @@ select * from (values
   ('jasper', 'Jasper', 'British Longhair', 'Golden', 'available', 'assets/img/jasper.jpg', 30),
   ('jackson', 'Jackson', 'British Shorthair', '', 'homed', 'assets/img/jackson.jpg', 40)
 ) as v where not exists (select 1 from cats);
+
+-- If the cats table was created before each cat had its own page, this adds the two new columns.
+alter table public.cats add column if not exists about text default '';
+alter table public.cats add column if not exists photos jsonb default '[]'::jsonb;
