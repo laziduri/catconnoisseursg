@@ -777,15 +777,49 @@
   function catWa(k) { return "https://wa.me/6585119589?text=" + encodeURIComponent("Hi Cat Connoisseur, I would like to ask about " + k.name + " (" + catLine(k) + ")."); }
   function catPromise() { return (window.CC_KITTEN_PROMISE || []).map(function (t) { return "<b>" + esc(t) + "</b>"; }).join(""); }
   function catCovered(k) { return (k.covered || window.CC_KITTEN_COVERED || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join(""); }
-  function catCta(k) {
-    return '<div class="kc-cta"><a class="btn solid" href="book.html?kitten=' + esc(k.id) + '">Book a private viewing</a>' +
-      '<div class="kc-alt"><a class="btn" href="' + catWa(k) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="https://www.instagram.com/catconnoisseursg/" target="_blank" rel="noopener">Instagram</a></div></div>';
+  function catCta(k) { return '<div class="kc-cta"><a class="btn solid" href="book.html?kitten=' + esc(k.id) + '">Book a visit</a></div>'; }
+  function catBadge(k) { // every listed kitten is available, so only the exceptions get a tag
+    return k.status === "reserved" || k.status === "homed" ? '<span class="kc-status ' + k.status + '">' + KLABEL[k.status] + "</span>" : "";
+  }
+  // the same four scales as the Purrfect Match quiz, so a visitor can compare a kitten with their own answers
+  var TRAITS = [["energy", "Energy", "Chill and cuddle", "Play and run"], ["curiosity", "Curiosity", "Gentle observer", "Tiny investigator"],
+    ["social", "Social confidence", "Introvert", "Social butterfly"], ["affection", "Affection", "Don\u2019t-touch-me gremlin", "Bestie in training"]];
+  function catTraits(k) {
+    var t = k.traits || {}, rows = TRAITS.filter(function (x) { return +t[x[0]] > 0; });
+    if (!rows.length) return "";
+    return '<div class="cp-traits"><h3 class="display d-md">Personality</h3>' + rows.map(function (x) {
+      var n = Math.max(1, Math.min(5, Math.round(+t[x[0]]))), pc = (n - 1) * 25;
+      return '<div class="ptrait"><span class="ptrait-name">' + x[1] + '</span><span class="ptrait-track" role="img" aria-label="' + x[1] + ": " + n + " out of 5, from " + x[2] + " to " + x[3] + '"><i style="width:' + pc + '%"></i><b style="left:' + pc + '%"></b></span>' +
+        '<span class="ptrait-ends"><span>' + x[2] + "</span><span>" + x[3] + "</span></span></div>";
+    }).join("") + '<a class="ptrait-quiz" href="purrfect-match.html">Take the Purrfect Match quiz to compare</a></div>';
+  }
+  /* Likes: a heart on each cat's page. The shared count needs the database; until then a like is remembered in this browser only. */
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.700c0 5.600-7.500 10.200-7.500 10.200z"/></svg>';
+  function likedSet() { try { return JSON.parse(localStorage.getItem("cc-liked") || "[]"); } catch (e) { return []; } }
+  function likeHtml(k) {
+    var on = likedSet().indexOf(k.id) > -1, n = +k.likes || 0, live = !!((window.CC_CONFIG || {}).supabaseUrl);
+    return '<button class="cp-like' + (on ? " on" : "") + '" type="button" data-like="' + esc(k.id) + '" aria-pressed="' + on + '">' + HEART + '<span data-like-label>' + (on ? "Liked" : "Like " + esc(k.name)) + "</span>" +
+      (live ? '<span class="cp-like-n" data-like-n>' + n + "</span>" : "") + "</button>";
+  }
+  function initLike(box, k) {
+    var b = $("[data-like]", box); if (!b) return;
+    b.addEventListener("click", function () {
+      var set = likedSet(), i = set.indexOf(k.id), on = i < 0, cfg = window.CC_CONFIG || {};
+      if (on) set.push(k.id); else set.splice(i, 1);
+      try { localStorage.setItem("cc-liked", JSON.stringify(set)); } catch (e) {}
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+      $("[data-like-label]", b).textContent = on ? "Liked" : "Like " + k.name;
+      var nEl = $("[data-like-n]", b); if (!nEl || !cfg.supabaseUrl) return;
+      k.likes = Math.max(0, (+k.likes || 0) + (on ? 1 : -1)); nEl.textContent = k.likes;
+      fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/like_cat", { method: "POST", headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ cat_id: k.id, delta: on ? 1 : -1 }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (n) { if (typeof n === "number") { k.likes = n; nEl.textContent = n; } }).catch(function () {});
+    });
   }
   function kittenCard(k) {
     var open = k.status !== "homed", line = catLine(k), url = catUrl(k);
     var pills = [k.sex, k.born ? "Born " + k.born : ""].filter(Boolean).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
     return '<article class="kitten kcard" data-breed="' + esc(k.code) + '" data-status="' + esc(k.status === "homed" || k.status === "reserved" ? k.status : "available") + '" data-find="' + esc([k.name, k.breed, k.colour, k.sex, KLABEL[k.status] || ""].join(" ").toLowerCase()) + '" data-item>' +
-      '<a class="ph" href="' + url + '" aria-label="See ' + esc(k.name) + '"><img src="' + esc(k.img) + '" alt="' + esc(k.name + ", " + line) + '" loading="lazy"><span class="kc-status ' + esc(k.status) + '">' + (KLABEL[k.status] || KLABEL.available) + "</span></a>" +
+      '<a class="ph" href="' + url + '" aria-label="See ' + esc(k.name) + '"><img src="' + esc(k.img) + '" alt="' + esc(k.name + ", " + line) + '" loading="lazy">' + catBadge(k) + "</a>" +
       '<div class="kc-body">' +
         '<div class="kc-top"><h3 class="display d-md"><a href="' + url + '">' + esc(k.name) + "</a></h3>" + (pills ? '<div class="kc-pills">' + pills + "</div>" : "") + "</div>" +
         '<p class="kc-line">' + esc(line) + "</p>" +
@@ -801,6 +835,14 @@
     if (box.dataset.kittens === "open") list = list.filter(function (k) { return k.status !== "homed"; });
     box.insertAdjacentHTML("afterbegin", list.map(kittenCard).join(""));
   }
+  function catMore(k) { // below the photo: description, favourite things and the personality sliders, when the editor has filled them in
+    var loves = String(k.loves || "").split(/[,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var text = (k.about ? String(k.about).split(/\n+/).filter(Boolean).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") : "") +
+      (loves.length ? '<div class="cp-loves"><h3 class="display d-md">' + esc(k.name) + ' loves</h3><ul>' + loves.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "");
+    var about = text ? '<div class="cp-about"><h2 class="display d-lg">About ' + esc(k.name) + "</h2>" + text + "</div>" : "";
+    var traits = catTraits(k);
+    return about || traits ? '<div class="cp-more' + (about && traits ? "" : " one") + '">' + about + traits + "</div>" : "";
+  }
   function initCat() { // cat.html?id=koko : one cat's own page, then more cats to look at
     var box = $("[data-catpage]"); if (!box) return;
     var list = window.CC_KITTENS || [], id = params.get("id"), k = list.filter(function (x) { return x.id === id; })[0];
@@ -808,22 +850,22 @@
       box.innerHTML = '<div class="wrap cp-gone"><h1 class="display d-lg">This kitten is no longer listed</h1><p class="lede">It may have found its home. Have a look at the kittens we have now.</p><div class="btn-row"><a class="btn solid" href="cats.html#kittens">See all kittens</a></div></div>';
     } else {
       var open = k.status !== "homed", line = catLine(k), photos = [k.img].concat(k.photos || []).filter(Boolean);
-      var facts = [["Breed", k.breed], ["Colour", k.colour], ["Sex", k.sex], ["Born", k.born], ["Status", KLABEL[k.status] || KLABEL.available]].filter(function (f) { return f[1]; });
+      var facts = [["Breed", k.breed], ["Colour", k.colour], ["Sex", k.sex], ["Born", k.born]].filter(function (f) { return f[1]; });
       doc.title = k.name + ", " + line + " kitten | Cat Connoisseur";
-      var md = $('meta[name="description"]'); if (md) md.setAttribute("content", k.name + " is a " + line + " kitten at Cat Connoisseur, Joo Chiat, Singapore. " + (KLABEL[k.status] || "") + ". Book a private viewing.");
+      var md = $('meta[name="description"]'); if (md) md.setAttribute("content", k.name + " is a " + line + " kitten at Cat Connoisseur, Joo Chiat, Singapore. Book a visit to meet " + k.name + ".");
       box.innerHTML = '<div class="wrap"><a class="small back" href="cats.html#kittens">All kittens</a><div class="cp">' +
         '<div class="cp-gallery"><div class="cp-main"><img src="' + esc(photos[0] || "") + '" alt="' + esc(k.name + ", " + line) + '"></div>' +
           (photos.length > 1 ? '<div class="cp-thumbs">' + photos.map(function (p, i) { return '<button type="button" class="' + (i ? "" : "on") + '" data-src="' + esc(p) + '" aria-label="Photo ' + (i + 1) + " of " + esc(k.name) + '"><img src="' + esc(p) + '" alt="" loading="lazy"></button>'; }).join("") + "</div>" : "") + "</div>" +
-        '<div class="cp-info"><span class="kc-status ' + esc(k.status) + '">' + (KLABEL[k.status] || KLABEL.available) + "</span>" +
+        '<div class="cp-info">' + catBadge(k) +
           '<h1 class="display d-xl">' + esc(k.name) + "</h1>" +
-          '<p class="kc-line">' + esc(line) + "</p>" +
+          '<p class="kc-line">' + esc(line) + "</p>" + likeHtml(k) +
           (k.quote ? '<p class="kc-quote">\u201c' + esc(k.quote) + "\u201d</p>" : "") +
-          (k.about ? '<div class="cp-about">' + String(k.about).split(/\n+/).filter(Boolean).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" : "") +
           '<dl class="cp-facts">' + facts.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("") + "</dl>" +
           '<div class="kc-promise">' + catPromise() + "</div>" +
           '<ul class="covered">' + catCovered(k) + "</ul>" +
           (open ? catCta(k) : '<div class="kc-cta"><a class="btn solid" href="cats.html#kittens">See available kittens</a></div>') +
-        "</div></div></div>";
+        "</div></div>" + catMore(k) + "</div>";
+      initLike(box, k);
       box.addEventListener("click", function (e) {
         var b = e.target.closest(".cp-thumbs button"); if (!b) return;
         $(".cp-main img", box).src = b.dataset.src;
@@ -1007,7 +1049,7 @@
     var cfg = window.CC_CONFIG || {}, CODE = { "British Shorthair": "bsh", "British Longhair": "blh", "Ragdoll": "rag" }, over = false;
     function use(rows) {
       if (over) return; over = true;
-      if (rows) window.CC_KITTENS = rows.map(function (r) { return { id: r.id, name: r.name, breed: r.breed, code: CODE[r.breed] || r.code || "", colour: r.colour || "", sex: r.sex || "", born: r.born || "", status: r.status || "available", quote: r.quote || "", img: r.img || "", photos: Array.isArray(r.photos) ? r.photos : [], about: r.about || "" }; });
+      if (rows) window.CC_KITTENS = rows.map(function (r) { return { id: r.id, name: r.name, breed: r.breed, code: CODE[r.breed] || r.code || "", colour: r.colour || "", sex: r.sex || "", born: r.born || "", status: r.status || "available", quote: r.quote || "", img: r.img || "", photos: Array.isArray(r.photos) ? r.photos : [], about: r.about || "", traits: r.traits && typeof r.traits === "object" ? r.traits : {}, loves: r.loves || "", likes: +r.likes || 0 }; });
       done();
     }
     if (!$("[data-kittens], [data-catpage], #book-form, .qz")) return use(null);          // this page shows no cats

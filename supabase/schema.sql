@@ -120,6 +120,7 @@ create table if not exists cats (
   quote text default '',                     -- a line or two about its personality
   about text default '',                     -- a longer description for the cat's own page
   photos jsonb default '[]'::jsonb,          -- more photos for the cat's own page
+  traits jsonb default '{}'::jsonb,          -- personality bars, 1 to 5: energy, curiosity, social, affection (the Purrfect Match scales)
   img text default '',                       -- photo address
   sort int default 0,
   created_at timestamptz default now(),
@@ -144,3 +145,19 @@ select * from (values
 -- If the cats table was created before each cat had its own page, this adds the two new columns.
 alter table public.cats add column if not exists about text default '';
 alter table public.cats add column if not exists photos jsonb default '[]'::jsonb;
+alter table public.cats add column if not exists traits jsonb default '{}'::jsonb;
+
+-- Favourite things and likes for each cat's own page.
+alter table public.cats add column if not exists loves text default '';
+alter table public.cats add column if not exists likes integer not null default 0;
+
+-- A visitor's like. Visitors cannot edit the cats table, so this one function adds or takes back a single like.
+create or replace function public.like_cat(cat_id text, delta integer)
+returns integer language sql security definer set search_path = public as $$
+  update public.cats set likes = greatest(0, likes + case when delta < 0 then -1 else 1 end) where id = cat_id returning likes;
+$$;
+grant execute on function public.like_cat(text, integer) to anon, authenticated;
+
+-- Extra photos of the first cats, taken from the client's Dropbox.
+update public.cats set photos = '["assets/img/cats/koko-2.jpg","assets/img/cats/koko-3.jpg"]'::jsonb where id = 'koko' and photos = '[]'::jsonb;
+update public.cats set photos = '["assets/img/cats/ruby-2.jpg","assets/img/cats/ruby-3.jpg"]'::jsonb where id = 'ruby' and photos = '[]'::jsonb;

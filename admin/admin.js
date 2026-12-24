@@ -1302,7 +1302,7 @@ async function viewTeam() {
    Kittens page straight away: no Publish needed. Connected: the "cats" table in Supabase. Draft mode: this browser. */
 const BREEDS = [["British Shorthair", "bsh"], ["British Longhair", "blh"], ["Ragdoll", "rag"]];
 const CAT_STATUS = [["available", "Available"], ["reserved", "Reserved"], ["homed", "Found a loving home"]];
-const seedCats = () => (window.CC_KITTENS || []).map((k, i) => ({ id: k.id, name: k.name, breed: k.breed, colour: k.colour || "", sex: k.sex || "", born: k.born || "", status: k.status || "available", quote: k.quote || "", img: k.img || "", sort: (i + 1) * 10 }));
+const seedCats = () => (window.CC_KITTENS || []).map((k, i) => ({ id: k.id, name: k.name, breed: k.breed, colour: k.colour || "", sex: k.sex || "", born: k.born || "", status: k.status || "available", quote: k.quote || "", img: k.img || "", photos: (k.photos || []).slice(), about: k.about || "", loves: k.loves || "", traits: k.traits || {}, sort: (i + 1) * 10 }));
 const catSlug = (name, taken) => { const base = norm(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cat"; let id = base, n = 2; while (taken.has(id)) id = base + "-" + n++; return id; };
 async function catShrink(file) {   // phone photos are huge: 1400 px is plenty for a card
   const url = URL.createObjectURL(file);
@@ -1317,7 +1317,8 @@ async function catShrink(file) {   // phone photos are huge: 1400 px is plenty f
 }
 function catModal(cat, all, done) {
   const isNew = !cat;
-  const c = Object.assign({ id: "", name: "", breed: BREEDS[0][0], colour: "", sex: "", born: "", status: "available", quote: "", img: "", about: "", photos: [] }, cat || {});
+  const c = Object.assign({ id: "", name: "", breed: BREEDS[0][0], colour: "", sex: "", born: "", status: "available", quote: "", img: "", about: "", photos: [], traits: {} }, cat || {});
+  const TRAITS = [["energy", "Energy", "Chill and cuddle", "Play and run"], ["curiosity", "Curiosity", "Gentle observer", "Tiny investigator"], ["social", "Social confidence", "Introvert", "Social butterfly"], ["affection", "Affection", "Don’t-touch-me gremlin", "Bestie in training"]], tr = Object.assign({}, c.traits || {});
   let photo = c.img, busy = false, extra = (Array.isArray(c.photos) ? c.photos : []).slice();
   modal(`<h2>${isNew ? "Add a cat" : "Edit " + esc(c.name)}</h2>
     <div class="catform">
@@ -1332,6 +1333,8 @@ function catModal(cat, all, done) {
         <label class="field"><span>Status</span><select id="cStatus">${CAT_STATUS.map(v => `<option value="${v[0]}"${v[0] === c.status ? " selected" : ""}>${v[1]}</option>`).join("")}</select></label>
         <label class="field"><span>Personality, in one or two lines (optional)</span><textarea id="cQuote" rows="3" maxlength="220" placeholder="Curious and playful. Loves a feather toy and a warm lap.">${esc(c.quote)}</textarea></label>
         <label class="field"><span>About this cat, for its own page (optional)</span><textarea id="cAbout" rows="4" maxlength="900" placeholder="A few sentences about its character, parents or habits.">${esc(c.about)}</textarea></label>
+        <div class="field"><span>Personality, for its own page (optional). These are the same four scales as the Purrfect Match quiz. Slide fully left to leave one out.</span><div class="cattraits" id="cTraits">${TRAITS.map(t => `<label><span>${t[1]}<small>${t[2]} → ${t[3]}</small></span><input type="range" min="0" max="5" step="1" value="${+tr[t[0]] || 0}" data-trait="${t[0]}"><b>${+tr[t[0]] ? tr[t[0]] + "/5" : "Not shown"}</b></label>`).join("")}</div></div>
+        <label class="field"><span>Favourite things, separated by commas (optional)</span><input id="cLoves" value="${esc(c.loves || "")}" maxlength="200" placeholder="Feather toys, window seats, chin rubs"></label>
         <div class="field"><span>More photos for its own page (optional, up to 6)</span><div class="catform__more" id="cMore"></div></div>
       </div>
     </div>
@@ -1366,6 +1369,7 @@ function catModal(cat, all, done) {
       };
     };
     drawMore();
+    box.querySelectorAll("[data-trait]").forEach(r => r.oninput = () => { tr[r.dataset.trait] = +r.value; r.nextElementSibling.textContent = +r.value ? r.value + "/5" : "Not shown"; });
     $("[data-no]", box).onclick = close;
     const del = $("[data-del]", box);
     if (del) del.onclick = async () => {
@@ -1381,7 +1385,7 @@ function catModal(cat, all, done) {
       if (!photo) return err("Please choose a photo.");
       const breed = $("#cBreed", box).value;
       const row = { id: c.id || catSlug(name, new Set(all.map(x => x.id))), name, breed, colour: norm($("#cColour", box).value), sex: $("#cSex", box).value, born: norm($("#cBorn", box).value),
-        status: $("#cStatus", box).value, quote: norm($("#cQuote", box).value), about: $("#cAbout", box).value.trim(), photos: extra.slice(), img: photo, sort: c.sort || (Math.max(0, ...all.map(x => x.sort || 0)) + 10) };
+        status: $("#cStatus", box).value, quote: norm($("#cQuote", box).value), about: $("#cAbout", box).value.trim(), photos: extra.slice(), loves: norm($("#cLoves", box).value), traits: Object.fromEntries(TRAITS.map(t => [t[0], +tr[t[0]] || 0]).filter(t => t[1] > 0)), img: photo, sort: c.sort || (Math.max(0, ...all.map(x => x.sort || 0)) + 10) };
       const b = $("[data-yes]", box); b.disabled = true; b.textContent = "Saving…";
       try {
         await Store.saveCat(row);

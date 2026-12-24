@@ -1143,3 +1143,35 @@ body { padding-top: calc(var(--tick) + var(--head)); }
 .drawer-foot.icons a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); transition: background 0.3s, color 0.3s, border-color 0.3s; }
 .drawer-foot.icons a:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
 .drawer-foot.icons svg { width: 20px; height: 20px; display: block; }
+
+/* ---------- Cat page: description and personality bars under the photo ---------- */
+.cp-more { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(24px, 4vw, 72px); align-items: start; margin-top: clamp(40px, 5vw, 80px); padding-top: clamp(32px, 4vw, 60px); border-top: 1px solid var(--line); }
+.cp-more.one { grid-template-columns: minmax(0, 760px); }
+.cp-about { display: grid; gap: 14px; } .cp-about h2, .cp-about p { margin: 0; }
+.cp-traits { display: grid; gap: 16px; padding: clamp(20px, 2.4vw, 32px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--sand); }
+.cp-traits h3 { margin: 0 0 4px; }
+.trait { display: grid; grid-template-columns: 110px minmax(0, 1fr) 30px; gap: 14px; align-items: center; font-family: var(--display); font-weight: 500; font-size: 0.92rem; color: var(--ink); }
+.trait-bar { display: block; height: 10px; border-radius: 999px; background: rgba(17,17,17,0.1); overflow: hidden; }
+.trait-bar i { display: block; height: 100%; border-radius: 999px; background: #8a6a4a; transform-origin: left; animation: traitGrow 0.9s var(--ease) both; }
+.trait-n { font-size: 0.78rem; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+@keyframes traitGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .trait-bar i { animation: none; } }
+@media (max-width: 900px) { .cp-more { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Cat page: personality sliders (same scales as the Purrfect Match quiz), likes, favourite things ---------- */
+.cp-traits { gap: 22px; }
+.ptrait { display: grid; gap: 10px; }
+.ptrait-name { font-family: var(--display); font-weight: 600; font-size: 0.98rem; color: var(--ink); }
+.ptrait-track { position: relative; display: block; height: 6px; margin: 6px 9px; border-radius: 999px; background: rgba(17,17,17,0.14); }
+.ptrait-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--ink); }
+.ptrait-track b { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--sand); }
+.ptrait-ends { display: flex; justify-content: space-between; gap: 12px; font-size: 0.82rem; color: var(--text); }
+.ptrait-quiz { justify-self: start; font-family: var(--display); font-weight: 500; font-size: 0.88rem; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.cp-info .cp-like { width: auto; display: inline-flex; align-items: center; gap: 8px; padding: 0.6em 1em; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; font-family: var(--display); font-weight: 500; font-size: 0.88rem; color: var(--ink); transition: border-color 0.25s, background 0.25s; }
+.cp-like svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform 0.3s var(--ease); }
+.cp-like:hover { border-color: var(--ink); }
+.cp-like.on { border-color: #c2414b; color: #c2414b; } .cp-like.on svg { fill: currentColor; transform: scale(1.12); }
+.cp-like-n { padding-left: 8px; border-left: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.cp-loves { display: grid; gap: 12px; margin-top: 10px; } .cp-loves h3 { margin: 0; }
+.cp-loves ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-loves li { padding: 0.5em 0.95em; border: 1px solid var(--line); border-radius: 999px; font-family: var(--display); font-weight: 500; font-size: 0.88rem; color: var(--ink); }

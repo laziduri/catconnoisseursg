@@ -13,11 +13,15 @@
    status  "available", "reserved" or "homed"
    quote   one or two sentences about the kitten's personality (leave "" to hide)
    img     main photo
+   photos  more photos for the cat's own page, e.g. ["assets/img/cats/koko-2.jpg"]
+   about   a longer description for the cat's own page
+   loves   favourite things, separated by commas
+   traits  personality, 1 to 5 each: { energy: 3, curiosity: 4, social: 5, affection: 4 }
    covered optional: replaces the standard checklist for this kitten only
    ------------------------------------------------------------------ */
 window.CC_KITTENS = [
-  { id: "koko", name: "KoKo", breed: "British Longhair", code: "blh", colour: "Blue Golden", sex: "", born: "", status: "available", quote: "", img: "assets/img/koko.jpg" },
-  { id: "ruby", name: "Ruby", breed: "British Longhair", code: "blh", colour: "Golden Bi-Colour", sex: "", born: "", status: "available", quote: "", img: "assets/img/ruby.jpg" },
+  { id: "koko", name: "KoKo", breed: "British Longhair", code: "blh", colour: "Blue Golden", sex: "", born: "", status: "available", quote: "", img: "assets/img/koko.jpg", photos: ["assets/img/cats/koko-2.jpg", "assets/img/cats/koko-3.jpg"] },
+  { id: "ruby", name: "Ruby", breed: "British Longhair", code: "blh", colour: "Golden Bi-Colour", sex: "", born: "", status: "available", quote: "", img: "assets/img/ruby.jpg", photos: ["assets/img/cats/ruby-2.jpg", "assets/img/cats/ruby-3.jpg"] },
   { id: "jasper", name: "Jasper", breed: "British Longhair", code: "blh", colour: "Golden", sex: "", born: "", status: "available", quote: "", img: "assets/img/jasper.jpg" },
   { id: "jackson", name: "Jackson", breed: "British Shorthair", code: "bsh", colour: "", sex: "", born: "", status: "homed", quote: "", img: "assets/img/jackson.jpg" }
 ];
