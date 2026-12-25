@@ -1102,56 +1102,37 @@
      then chase each other off the right end, and it starts again.
      Only moves while the footer is on screen.
   ------------------------------------------------------------------ */
-  function initFootCats() {
+  function initFootCats() { // three cats run across the footer line, one after another, then loop
     var bar = $(".foot-bottom"); if (!bar) return;
-    // logo drawing units: where each cat stands, its size, and how long after the leader it starts
-    var CATS = [{ x: 0, w: 159, h: 126, d: 0.75 }, { x: 170, w: 116, h: 138, d: 0.4 }, { x: 319, w: 210, h: 153, d: 0 }];
-    var RUN_W = 180, RUN_H = 116, FRAMES = 22, ALL = 529;
+    // size of each cat, how long after the first it sets off, and where in its stride it starts
+    var CATS = [{ s: 1, d: 0, p: 0 }, { s: 0.84, d: 0.55, p: 8 }, { s: 0.92, d: 1.2, p: 15 }];
+    var RUN_W = 180, RUN_H = 116, FRAMES = 22, GAP = 0.8;
     var way = doc.createElement("div"); way.className = "foot-cats"; way.setAttribute("aria-hidden", "true");
-    CATS.forEach(function (c, i) {
-      c.el = doc.createElement("div"); c.el.className = "fc fc-" + (i + 1);
-      c.el.innerHTML = '<i class="fc-run"></i><img class="fc-pose" src="assets/img/foot-cat-' + (i + 1) + '.png" alt="" decoding="async">';
-      c.run = c.el.firstChild; way.appendChild(c.el);
-    });
-    bar.insertBefore(way, bar.firstChild); bar.classList.add("has-cats");
-    var W, S, V, SLOW, start, HOLD = 4.2, GAP = 1.1;
+    CATS.forEach(function (c) { c.el = doc.createElement("i"); c.el.className = "fc-run"; way.appendChild(c.el); });
+    bar.insertBefore(way, bar.firstChild);
+    var W, V, STRIDE;
     function size() {
-      W = way.clientWidth; S = W < 600 ? 0.27 : 0.36; V = W < 600 ? 210 : 340; SLOW = W < 600 ? 60 : 110;
-      start = (W - ALL * S) / 2;
-      CATS.forEach(function (c) {
-        c.el.style.width = c.w * S + "px"; c.el.style.height = c.h * S + "px";
-        c.run.style.width = RUN_W * S + "px"; c.run.style.height = RUN_H * S + "px"; c.run.style.left = (c.w - RUN_W) / 2 * S + "px";
-        c.stop = start + c.x * S; c.in = c.stop + RUN_W * S; c.out = W - c.stop + RUN_W * S;
-        c.tin = (c.in - SLOW) / V + 2 * SLOW / V; c.tout = (c.out - SLOW) / V + 2 * SLOW / V;
-      });
+      var small = way.clientWidth < 600, S = small ? 0.27 : 0.36;
+      W = way.clientWidth; V = small ? 150 : 260; STRIDE = small ? 62 : 92;
+      CATS.forEach(function (c) { c.w = RUN_W * S * c.s; c.el.style.width = c.w + "px"; c.el.style.height = RUN_H * S * c.s + "px"; });
     }
-    function put(c, x, dist, running) {
+    function put(c, x, dist) {
       c.el.style.transform = "translateX(" + x.toFixed(1) + "px)";
-      if (running) c.run.style.backgroundPosition = (Math.floor(dist / (W < 600 ? 62 : 92) * FRAMES) % FRAMES) / (FRAMES - 1) * 100 + "% 0";
-      if (c.on !== running) { c.on = running; c.el.classList.toggle("running", running); }
+      c.el.style.backgroundPosition = (Math.floor(dist / (STRIDE * c.s) * FRAMES + c.p) % FRAMES) / (FRAMES - 1) * 100 + "% 0";
     }
-    function frame(t) {
-      var here = Math.max.apply(0, CATS.map(function (c) { return c.d + c.tin; })), go = here + HOLD, end = 0;
+    function frame(t) { // returns when the last cat has left the line
+      var end = 0;
       CATS.forEach(function (c) {
-        var a = t - c.d, z = t - go - c.d, D;
-        if (a < c.tin) { // full speed, then slow down into place
-          a = Math.max(0, a); var t1 = (c.in - SLOW) / V, r = a - t1;
-          D = r < 0 ? V * a : c.in - SLOW + V * r - V * V * r * r / (4 * SLOW);
-          put(c, c.stop - c.in + D, D, c.tin - a > 0.12);
-        } else if (z < 0) put(c, c.stop, 0, false);
-        else { // push off, then full speed to the end of the line
-          var up = 2 * SLOW / V; D = z < up ? V * V * z * z / (4 * SLOW) : SLOW + V * (z - up);
-          put(c, c.stop + Math.min(D, c.out), D, true);
-        }
-        end = Math.max(end, go + c.d + c.tout);
+        var D = Math.max(0, t - c.d) * V; put(c, Math.min(D - c.w, W), D);
+        end = Math.max(end, c.d + (W + c.w) / V);
       });
       return end + GAP;
     }
-    size();
-    if (reduce || !window.IntersectionObserver) { CATS.forEach(function (c) { put(c, c.stop, 0, false); }); window.addEventListener("resize", function () { size(); CATS.forEach(function (c) { put(c, c.stop, 0, false); }); }); return; }
+    function still() { size(); CATS.forEach(function (c, i) { put(c, W / 2 + (0.5 - i) * c.w * 1.4, 0); }); }
+    if (reduce || !window.IntersectionObserver) { still(); window.addEventListener("resize", still); return; }
     var clock = 0, last = 0, raf = 0;
-    function tick(now) { clock += Math.min(0.05, (now - last) / 1000); last = now; if (clock > frame(clock)) clock = 0; raf = requestAnimationFrame(tick); }
-    frame(0);
+    function tick(now) { clock += Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; if (clock > frame(clock)) clock = 0; raf = requestAnimationFrame(tick); }
+    size(); frame(0);
     window.addEventListener("resize", function () { if (way.clientWidth !== W) { size(); frame(clock); } });
     new IntersectionObserver(function (es) {
       var on = es[es.length - 1].isIntersecting;
